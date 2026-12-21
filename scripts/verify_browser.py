@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import time
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -68,6 +68,8 @@ def main():
             if "getRealtimeStats" in (request.post_data or ""):
                 samples.append(time.monotonic())
         page.on("request", record_realtime)
+        native_requests = []
+        page.on("request", lambda request: native_requests.append(urlparse(request.url).path) if "/view/status/index.js" in request.url else None)
         page.wait_for_timeout(12500)
         overview = page.evaluate("""() => ({
             title: document.title,
@@ -82,6 +84,14 @@ def main():
             }).filter(r => r.type === CSSRule.KEYFRAMES_RULE && r.name.startsWith('yuos-packet')).map(r => r.cssText)
         })""")
         overview["realtimeRequestsIn12Seconds"] = len(samples)
+        overview["nativeViewRequests"] = native_requests
+        overview["customRegionsOnly"] = page.evaluate("""() => {
+            const visible = element => element.getClientRects().length > 0;
+            const native = [...document.querySelectorAll('#view, #maincontent > h2[name="content"], #maincontent > .container, #maincontent .includes, #maincontent .cbi-section')].filter(visible);
+            return !native.length && [...document.querySelectorAll('#yuos-overview > *')].map(element => element.className).join(',') === 'yuos-overview-intro,yuos-hero,yuos-stats,yuos-overview-grid';
+        }""")
+        assert overview["customRegionsOnly"], overview
+        assert not native_requests, "The legacy status/index module must not load on the overview"
         assert overview["badge"] in ("互联网已连接", "互联网未连接"), overview
         assert len(samples) >= 2, "WAN realtime RPC was not refreshed"
         assert overview["current"] == "概览", overview
@@ -89,13 +99,16 @@ def main():
         report["checks"].append({"name": "desktop-live-overview", **overview})
 
         page.goto(args.base + "/cgi-bin/luci/", wait_until="domcontentloaded")
-        page.wait_for_timeout(3000)
+        page.wait_for_selector("#yuos-wan-badge-text", timeout=30000)
+        page.wait_for_timeout(10000)
         root = page.evaluate("""() => ({
             overview: !!document.querySelector('#yuos-overview'),
             current: document.querySelector('.yuos-nav-group.is-current > button')?.textContent,
-            title: document.querySelector('#yuos-page-title')?.textContent
+            title: document.querySelector('#yuos-page-title')?.textContent,
+            customRegionsOnly: [...document.querySelectorAll('#view, #maincontent > h2[name="content"], #maincontent > .container, #maincontent .includes, #maincontent .cbi-section')].every(element => !element.getClientRects().length)
         })""")
-        assert root["current"] == "概览" and root["overview"], root
+        assert root["current"] == "概览" and root["overview"] and root["customRegionsOnly"], root
+        assert not native_requests, "The root overview route loaded the native status module"
         report["checks"].append({"name": "root-route", **root})
 
         paths = [item.get_attribute("href") for item in page.locator("#yuos-mainmenu a").all()]

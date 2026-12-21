@@ -268,34 +268,36 @@
 		if (!container) {
 			container = document.createElement('div');
 			container.id = 'view';
+			container.hidden = true;
 			main.appendChild(container);
 		}
-		var spinner = container.querySelector('.spinning');
-		if (spinner) spinner.hidden = true;
+		var marker = main.querySelector(':scope > h2[name="content"]');
+		if (marker) marker.remove();
+		var legacyIncludes = main.querySelector(':scope > .includes');
+		if (legacyIncludes) legacyIncludes.remove();
+		/* This compatibility node is never a visible content area on the overview. */
+		container.hidden = true;
 		var section = document.createElement('section');
 		section.id = 'yuos-overview';
 		section.className = 'yuos-overview';
 		section.setAttribute('aria-label', '实时网络概览');
 		container.parentNode.insertBefore(section, container);
-		var loading = L.require('view.yuos.overview').then(function (overview) {
+		var timeoutId, loading = L.require('view.yuos.overview').then(function (overview) {
 			return overview.init(section);
 		});
 		var timeout = new Promise(function (_, reject) {
-			setTimeout(function () { reject(new Error('Overview initialization timed out')); }, 20000);
+			timeoutId = setTimeout(function () { reject(new Error('Overview initialization timed out')); }, 20000);
 		});
 		Promise.race([loading, timeout]).then(function () {
-			Array.prototype.slice.call(container.children).forEach(function (child) {
-				child.remove();
-			});
-			var marker = main.querySelector(':scope > h2[name="content"]');
-			if (marker) marker.remove();
+			clearTimeout(timeoutId);
 		}).catch(function (error) {
+			clearTimeout(timeoutId);
 			section.innerHTML = '';
 			var message = document.createElement('p');
 			message.className = 'yuos-overview-error';
 			message.textContent = '实时概览加载失败，请刷新页面重试。';
 			section.appendChild(message);
-			if (spinner) spinner.hidden = false;
+			container.hidden = false;
 			console.error('YuOS overview:', error);
 		});
 	}

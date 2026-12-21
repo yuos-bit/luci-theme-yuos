@@ -37,8 +37,30 @@ with sync_playwright() as p:
             page.wait_for_selector(ready, timeout=25000)
             page.wait_for_timeout(900)
             if name == 'overview':
+                page.wait_for_timeout(12000)
                 assert not page.locator('.yuos-overview-error').count(), page.locator('#maincontent').inner_text()
                 assert page.locator('#yuos-device-list .yuos-skeleton').count() == 0
+                assert page.evaluate("""() => {
+                    const root = document.querySelector('#yuos-overview');
+                    const visible = element => element.getClientRects().length > 0;
+                    const allowed = ['.yuos-overview-intro', '.yuos-hero', '.yuos-stats', '.yuos-overview-grid'];
+                    const nativeVisible = [...document.querySelectorAll('#view, #maincontent > .container, #maincontent > h2[name="content"], #maincontent .includes, #maincontent .cbi-section')].filter(visible);
+                    const panels = [...root.children].map(element => element.className);
+                    const labels = [...root.querySelectorAll('h2,h3')].map(element => element.textContent.trim());
+                    return !nativeVisible.length && allowed.every(selector => panels.includes(selector.slice(1))) &&
+                        panels.every(name => allowed.includes('.' + name)) && labels.join(',') === '一切连接，尽在掌握,无线终端,本机信息';
+                }"""), 'Overview must contain only the five custom YuOS regions after multiple polling cycles'
+                native_requests = []
+                def record_native_request(request):
+                    if '/view/status/index.js' in request.url:
+                        native_requests.append(request.url)
+                page.on('request', record_native_request)
+                page.reload(wait_until='domcontentloaded')
+                page.wait_for_selector('#yuos-overview')
+                page.wait_for_timeout(12000)
+                assert not native_requests, 'The native status/index module must never load on the overview'
+                assert page.locator('#maincontent > h2[name="content"], #maincontent > .container, #view:visible').count() == 0
+                assert page.locator('#maincontent .cbi-section:visible').count() == 0
             result = page.evaluate("""() => {
                 const visible = e => e.getClientRects().length > 0;
                 return {

@@ -17,14 +17,42 @@
 	<meta name="color-scheme" content="light dark">
 	<title><%=striptags((board.hostname or "YuOS") .. " · " .. title)%></title>
 	<link rel="icon" href="<%=media%>/favicon.svg" type="image/svg+xml">
-	<link rel="stylesheet" href="<%=media%>/cascade.css?v=1.0.0-35">
-	<link rel="stylesheet" href="<%=media%>/login.css?v=1.0.0-35">
+	<link rel="stylesheet" href="<%=media%>/cascade.css?v=1.0.0-38">
+	<link rel="stylesheet" href="<%=media%>/login.css?v=1.0.0-38">
 	<% if node and node.css then %><link rel="stylesheet" href="<%=resource%>/<%=node.css%>"><% end %>
 	<% if css then %><style title="text/css"><%= css %></style><% end %>
 	<script src="<%=resource%>/promis.min.js"></script>
 	<script src="<%=url('admin/translations', luci.i18n.context.lang)%>"></script>
 	<script src="<%=resource%>/cbi.js"></script>
 	<script src="<%=resource%>/luci.js"></script>
+	<% local yuos_path = table.concat(disp.context.requestpath, '/') %>
+	<% if disp.context.authsession and (yuos_path == '' or yuos_path == 'admin/status/overview') then %>
+	<script>
+	(function() {
+		/* LuCI reloads its runtime in the page body; hook this page's instance. */
+		Object.defineProperty(window, 'L', {
+			configurable: true,
+			get: function() { return this._yuosL; },
+			set: function(value) {
+				var load = value.require;
+				value.require = function(name) {
+					var loaded = load.apply(this, arguments);
+					if (name !== 'ui') return loaded;
+					return loaded.then(function(ui) {
+						var instantiate = ui.instantiateView;
+						ui.instantiateView = function(path) {
+							if (path === 'status/index') return Promise.resolve();
+							return instantiate.apply(this, arguments);
+						};
+						return ui;
+					});
+				};
+				this._yuosL = value;
+			}
+		});
+	})();
+	</script>
+	<% end %>
 </head>
 <body class="lang_<%=luci.i18n.context.lang%> yuos<%= (not blank_page and disp.context.authsession) and ' logged-in' or ' login-page' %>" data-page="<%=pcdata(table.concat(disp.context.requestpath, '-'))%>">
 <svg class="yuos-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

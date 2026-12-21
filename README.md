@@ -2,7 +2,7 @@
 
 面向 OpenWrt / ImmortalWrt LuCI 的精简、响应式主题。以“互联网 → 本机 → 终端”为概览核心，保留 LuCI 原生表单、权限和保存流程，重新组织导航与信息层级。
 
-**最终包：`luci-theme-yuos_1.0.0-35_all.ipk`（架构 `all`）。**
+**最终包：`luci-theme-yuos_1.0.0-38_all.ipk`（架构 `all`）。**
 
 ## 预览
 
@@ -66,6 +66,7 @@ LuCI 原生控制器 / ACL / UCI / CBI
 └──────────────────────────────────┘
 ```
 
+- 概览只渲染 YuOS 的连接标题、实时拓扑、四个指标卡、无线终端和本机信息。主题页头根据当前路由，在页面自己的 LuCI 实例创建时包装 `ui.instantiateView`，仅跳过原生 `status/index`，其他模块和页面保持原生行为；YuOS 使用独立节点挂载。原生状态模块不加载，也不通过延迟删除或文字隐藏掩盖重复内容。保留不可见的 LuCI 生命周期兼容节点，不承载或显示原生状态。
 - 菜单来自 LuCI `ui.menu.load()`，按路径精确匹配目标页面；不伪造不存在的菜单，也不修改 ACL 或后端控制器。
 - WAN 使用接口累计字节数的相邻采样差值计算速率，最多使用最近 5 个有效采样，丢弃间隔超过 20 秒或计数器回退的样本。
 - 每 5 秒重新请求 WAN、无线、在线终端和设备状态，不缓存首次采样 Promise。设备静态信息只在首次加载读取。
@@ -100,7 +101,7 @@ python -I scripts/build_ipk.py
 python -I scripts/build.py
 ```
 
-在项目根目录生成 `luci-theme-yuos_1.0.0-35_all.ipk` 和 `build-manifest.json`。包采用目标 OpenWrt 21.02 `opkg` 接受的 gzip 压缩 tar 外层，包含 `debian-binary`、`control.tar.gz`、`data.tar.gz`；不是 Debian `ar` 外层。归档时间、所有者和权限固定，源码不变时输出可复现。
+在项目根目录生成 `luci-theme-yuos_1.0.0-38_all.ipk` 和 `build-manifest.json`。包采用目标 OpenWrt 21.02 `opkg` 接受的 gzip 压缩 tar 外层，包含 `debian-binary`、`control.tar.gz`、`data.tar.gz`；不是 Debian `ar` 外层。归档时间、所有者和权限固定，源码不变时输出可复现。
 
 发布新版本时，同时修改 `scripts/build_ipk.py` 的 `VERSION`、`Makefile` 的 `PKG_RELEASE` 和模板中的资源查询版本。增加发布号可让 `opkg` 正常升级，避免同版本包被判定为无需安装；不要依赖强制重装来发布修改。
 
@@ -111,7 +112,7 @@ SDK 构建使用根目录 [`Makefile`](Makefile)，源文件在 `luci-theme-yuos
 把 IPK 复制到路由器后执行：
 
 ```sh
-opkg install /tmp/luci-theme-yuos_1.0.0-35_all.ipk
+opkg install /tmp/luci-theme-yuos_1.0.0-38_all.ipk
 uci set luci.main.mediaurlbase='/luci-static/yuos'
 uci commit luci
 rm -f /tmp/luci-indexcache /tmp/luci-modulecache/*
@@ -127,7 +128,7 @@ rm -f /tmp/luci-indexcache /tmp/luci-modulecache/*
 export LUCI_HOST='http://你的路由器地址'
 export LUCI_USER='你的管理用户名'
 export LUCI_PASSWORD='你的管理密码'
-python -I scripts/deploy.py luci-theme-yuos_1.0.0-35_all.ipk --activate
+python -I scripts/deploy.py luci-theme-yuos_1.0.0-38_all.ipk --activate
 ```
 
 需要 Python 包 `requests`。密码仅从环境变量读取，不写入主题、预览或部署报告。`--activate` 使用 UCI `set → apply → confirm` 流程。请只对自己有权管理的设备使用。
@@ -176,14 +177,14 @@ python -I scripts/verify_glass_login.py
 - 真实 WAN 地址、上下行采样、CPU、内存、温度和双频状态。
 - 无线 AP 当前关联终端及信号。
 - 1440px 桌面、390px 手机、深色、减少动画、抽屉键盘关闭、登录/退出。
-- 实际导航中的概览及 25 个子页面（共 26 个页面）均返回 HTTP 200，无主题模板错误和页面横向溢出；概览不包含高级状态折叠区和任何原生重复状态内容，仅保留 LuCI 初始化所需的空挂载节点。
+- 实际导航中的概览及 25 个子页面（共 26 个页面）均返回 HTTP 200，无主题模板错误和页面横向溢出；概览只包含 YuOS 的五个指定板块，原生 `status/index.js` 零请求。登录后的根路径跳转、直接访问及刷新均持续观察至少两个 5 秒轮询周期，确认原生状态面板不重新出现。
 - 桌面、手机与深色模式均验证“操作 / 配置”和实时流量接口切换，只显示当前标签；登录 Canvas 在普通模式下持续变化，在减少动态效果模式下保持静态。
 - 通信规则与网络接口全部协议提示默认隐藏，悬停或键盘聚焦显示；手机提示层不越界。桌面操作按钮同行，手机规则转为带字段名的列表；旧模板中的重复标题与原生隐藏按钮不显示。
-- 从 1.0.0-14 升级到 1.0.0-15 时 YuOS 保持启用。
+- 从 1.0.0-35 升级到 1.0.0-38 时 YuOS 保持启用。
 
-1.0.0-35 的串行回归记录了一次初始根路径 HTTP 403，随后原生登录正常完成；此前一次系统设置请求曾返回 HTTP 500，后续同页请求正常完成，日志另含固件自身接口 403/404。页面级断言和专项浏览器断言通过，不将固件网络日志记为完全无错误。
+1.0.0-38 的串行回归记录了一次未登录根路径 HTTP 403，随后原生登录正常完成；页面级断言和专项浏览器断言通过，不将固件网络日志记为完全无错误。早期回归曾出现一次系统设置 HTTP 500 和固件自身接口 403/404，后续同页请求正常完成。
 
-**TurboACC 兼容性：** 早期回归中，固件未注册 `luci.turboacc` ubus 对象时，原生 `turboacc.js` 会因缺失 `hasTCPCCA` 抛出 `split` 异常。YuOS 在页面顶部提供说明，但不拦截或修补第三方插件，也不伪造加速状态。1.0.0-35 的最终回归中该页面已能显示“网络加速设置”，未再出现此脚本错误；如果固件接口再次不可用，需安装匹配固件的 RPC 组件。
+**TurboACC 兼容性：** 早期回归中，固件未注册 `luci.turboacc` ubus 对象时，原生 `turboacc.js` 会因缺失 `hasTCPCCA` 抛出 `split` 异常。YuOS 在页面顶部提供说明，但不拦截或修补第三方插件，也不伪造加速状态。1.0.0-38 的最终回归中该页面已能显示“网络加速设置”，未再出现此脚本错误；如果固件接口再次不可用，需安装匹配固件的 RPC 组件。
 
 其他固件、插件和 LuCI 分支可能具有不同的 RPC 返回格式或页面结构，需要单独验证。
 

@@ -7,7 +7,7 @@ import json
 import tarfile
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.0.0-35"
+VERSION = "1.0.0-38"
 EPOCH = 1766570740
 
 
