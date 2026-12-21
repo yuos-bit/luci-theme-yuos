@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
+	<title>登录 · YuOS 预览</title>
+	<link rel="stylesheet" href="cascade.css">
+	<link rel="stylesheet" href="login.css">
+</head>
+<body class="yuos login-page">
+<svg class="yuos-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-logo" viewBox="0 0 32 32"><path d="M6 17a10 10 0 0 1 20 0M10 21a6 6 0 0 1 12 0M14 25a2 2 0 0 1 4 0"/><path d="M16 5v3"/></symbol></svg>
+<canvas class="yuos-light-canvas" id="yuos-light-canvas" aria-hidden="true"></canvas>
+<main class="yuos-login">
+	<section class="yuos-login-card" aria-label="YuOS 登录预览">
+		<header class="yuos-login-header">
+			<h1 class="yuos-login-brand"><span class="yuos-brand-mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><strong>YuOS</strong></h1>
+		</header>
+		<form action="index.html">
+			<div class="yuos-login-field">
+				<label for="demo-username">用户名</label>
+				<input name="username" id="demo-username" type="text" autocomplete="off" placeholder="演示用户名">
+			</div>
+			<div class="yuos-login-field">
+				<label for="demo-password">密码</label>
+				<input name="password" id="demo-password" type="password" autocomplete="off" placeholder="离线预览无需密码">
+			</div>
+			<button class="btn cbi-button-apply" type="submit">登录</button>
+		</form>
+	</section>
+	<footer>离线设计预览 · 不连接路由器</footer>
+</main>
+<script src="login-light.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# 本地测试输出，可包含测试设备信息。
+.artifacts/
+claude.md
+CLAUDE.md
+scripts/inspect_*.py
+scripts/preview_detail_candidate.py
+luci-theme-yuos_*_all.ipk
+!luci-theme-yuos_1.0.0-35_all.ipk
+test-desktop.png
+scripts/debug_unicode.py
+__pycache__/
+*.pyc

@@ -1,0 +1,117 @@
+"""Read-only acceptance for YuOS detail pages, responsive tables and tooltips."""
+import json
+import os
+from pathlib import Path
+import shutil
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ['LUCI_HOST'].rstrip('/') + '/cgi-bin/luci/'
+BROWSER = os.environ.get('BROWSER_PATH') or shutil.which('chrome')
+OUT = Path(os.environ.get('YUOS_TEST_OUTPUT', '.artifacts/detail-redesign/final'))
+OUT.mkdir(parents=True, exist_ok=True)
+PAGES = [
+    ('overview', 'admin/status/overview', '#yuos-overview'),
+    ('flash', 'admin/system/flash', '#view .cbi-map'),
+    ('firewall', 'admin/network/firewall/zones', '#view .cbi-section-table'),
+    ('rules', 'admin/network/firewall/rules', '#view .cbi-section-table-row'),
+    ('network', 'admin/network/network', '#cbi-network-interface .cbi-section-table-row'),
+    ('bandwidth', 'admin/status/realtime/bandwidth', '[data-initialized] > [data-tab-active="true"]'),
+    ('reboot', 'admin/system/reboot', '#view'),
+    ('autoreboot', 'admin/system/autoreboot', '#maincontent .cbi-section'),
+]
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True, executable_path=BROWSER) if BROWSER else p.chromium.launch(headless=True)
+    report = {'desktop': {}, 'mobile': {}, 'dark': {}, 'errors': []}
+    for mode, scheme, viewport in [('desktop', 'light', {'width': 1920, 'height': 1080}), ('mobile', 'light', {'width': 390, 'height': 844}), ('dark', 'dark', {'width': 1920, 'height': 1080})]:
+        context = browser.new_context(viewport=viewport, color_scheme=scheme)
+        page = context.new_page()
+        page.on('pageerror', lambda error, current=mode: report['errors'].append({'mode': current, 'error': str(error)}))
+        page.goto(BASE, wait_until='domcontentloaded')
+        page.locator('#luci_username').fill(os.environ.get('LUCI_USER', 'root'))
+        page.locator('#luci_password').fill(os.environ['LUCI_PASSWORD'])
+        page.locator('[type=submit]').click()
+        page.wait_for_timeout(1600)
+        for name, path, ready in PAGES:
+            page.goto(BASE + path, wait_until='domcontentloaded')
+            page.wait_for_selector(ready, timeout=25000)
+            page.wait_for_timeout(900)
+            if name == 'overview':
+                assert not page.locator('.yuos-overview-error').count(), page.locator('#maincontent').inner_text()
+                assert page.locator('#yuos-device-list .yuos-skeleton').count() == 0
+            result = page.evaluate("""() => {
+                const visible = e => e.getClientRects().length > 0;
+                return {
+                    title: document.getElementById('yuos-page-title').textContent,
+                    eyebrow: document.getElementById('yuos-eyebrow').textContent,
+                    status: document.getElementById('yuos-live-status').textContent,
+                    overflow: document.documentElement.scrollWidth > innerWidth,
+                    advanced: !!document.querySelector('.yuos-advanced-status'),
+                    originalStatus: !!document.querySelector('#maincontent > .container, #maincontent > h2[name="content"], #maincontent > #view > .cbi-section, #maincontent > #view > .spinning'),
+                    visiblePanels: [...document.querySelectorAll('[data-initialized] > [data-tab]')].filter(visible).map(e=>e.getAttribute('data-tab')),
+                    tabCount: document.querySelectorAll('.cbi-tabmenu > li').length,
+                    duplicateMapTitle: [...document.querySelectorAll('#maincontent > h2, #maincontent > .cbi-map > h2, #maincontent > .cbi-section > h2, #view > h2, #view .cbi-map > h2')].some(visible),
+                    nativeHiddenSubmit: [...document.querySelectorAll('#maincontent input.hidden[type="submit"], #maincontent button.hidden')].some(visible),
+                    tooltipCount: [...document.querySelectorAll('#view .cbi-tooltip')].filter(e=>e.parentElement!==document.body&&visible(e.parentElement)).length,
+                    hiddenTooltips: [...document.querySelectorAll('#view .cbi-tooltip')].filter(e=>e.parentElement!==document.body&&visible(e.parentElement)).every(e=>getComputedStyle(e).display==='none'),
+                    misalignedActions: [...document.querySelectorAll('#view .cbi-section-actions > div')].filter(visible).filter(group=>{
+                        const buttons=[...group.querySelectorAll('.cbi-button')].filter(visible);
+                        return innerWidth>=900&&buttons.length>1&&buttons.some(e=>Math.abs(e.getBoundingClientRect().top-buttons[0].getBoundingClientRect().top)>1);
+                    }).length,
+                    shortButtons: [...document.querySelectorAll('#view .cbi-section-actions .cbi-button')].filter(visible).filter(e=>e.getBoundingClientRect().height<(innerWidth<900?43:39)).length,
+                    narrowTextCells: innerWidth<900 ? [...document.querySelectorAll('#view .cbi-section-table-row > .td[data-title]')].filter(visible).filter(e=>e.innerText.trim().length>1&&e.getBoundingClientRect().width<64).map(e=>({title:e.dataset.title,width:e.getBoundingClientRect().width})) : []
+                };
+            }""")
+            assert not result['overflow'], (mode, name, result)
+            assert not result['duplicateMapTitle'], (mode, name, result)
+            assert not result['nativeHiddenSubmit'], (mode, name, result)
+            assert result['hiddenTooltips'], (mode, name, result)
+            assert not result['misalignedActions'] and not result['shortButtons'], (mode, name, result)
+            assert not result['narrowTextCells'], (mode, name, result)
+            if name == 'overview':
+                assert not result['advanced'] and not result['originalStatus'], result
+            if name == 'flash':
+                assert result['visiblePanels'] == ['操作'], result
+                page.locator('.cbi-tabmenu li[data-tab="config"] > a').click()
+                page.wait_for_timeout(150)
+                assert page.evaluate("""()=>[...document.querySelectorAll('[data-initialized] > [data-tab]')].filter(e=>e.getClientRects().length).map(e=>e.getAttribute('data-tab')).join(',')""") == 'config'
+                page.locator('.cbi-tabmenu li[data-tab="操作"] > a').click()
+                report[mode]['flashConfigVisible'] = True
+            if name == 'bandwidth' and result['tabCount'] > 1:
+                page.locator('.cbi-tabmenu > li').nth(1).locator('a').click()
+                page.wait_for_timeout(150)
+                assert page.evaluate("""()=>[...document.querySelectorAll('[data-initialized] > [data-tab]')].filter(e=>e.getClientRects().length).length""") == 1
+                page.locator('.cbi-tabmenu > li').first.locator('a').click()
+                report[mode]['bandwidthTabSwitch'] = True
+            result['tooltipsChecked'] = []
+            if name in ('rules', 'network'):
+                containers = page.locator('#view .cbi-tooltip-container, #view .zonebadge')
+                checked = 0
+                for index in range(containers.count()):
+                    container = containers.nth(index)
+                    if not container.is_visible() or container.locator('.cbi-tooltip').count() == 0:
+                        continue
+                    assert container.locator('.cbi-tooltip').evaluate("e=>getComputedStyle(e).display==='none'"), (mode, name, index)
+                    container.hover()
+                    page.wait_for_timeout(50)
+                    assert container.locator('.cbi-tooltip').evaluate("e=>getComputedStyle(e).display!=='none'"), (mode, name, index)
+                    if mode == 'mobile':
+                        bounds = container.locator('.cbi-tooltip').bounding_box()
+                        assert bounds['x'] >= 0 and bounds['x'] + bounds['width'] <= 390, (mode, name, index, bounds)
+                    checked += 1
+                result['tooltipsChecked'] = checked
+                result['keyboardTooltipChecked'] = False
+                if mode == 'desktop' and name == 'network':
+                    trigger = page.locator('#cbi-network-interface .cbi-tooltip-container').first
+                    trigger.focus()
+                    assert trigger.locator('.cbi-tooltip').evaluate("e=>getComputedStyle(e).display!=='none'")
+                    page.keyboard.press('Tab')
+                    assert trigger.locator('.cbi-tooltip').evaluate("e=>getComputedStyle(e).display==='none'")
+                    result['keyboardTooltipChecked'] = True
+            page.screenshot(path=str(OUT / (mode + '-' + name + '.png')), full_page=True)
+            report[mode][name] = result
+        context.close()
+    assert not report['errors'], report['errors']
+    browser.close()
+    (OUT / 'verification.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps(report, ensure_ascii=True, indent=2))

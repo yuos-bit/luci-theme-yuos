@@ -1,0 +1,11 @@
+</main>
+<% if not blank_page and luci.dispatcher.context.authsession then %>
+		<footer class="yuos-footer"><span>YuOS · 简洁，让连接更清晰</span><span>LuCI · OpenWrt</span></footer>
+	</div>
+	<nav class="yuos-tabbar" id="yuos-tabbar" aria-label="移动端导航"></nav>
+</div>
+<% end %>
+<script>var luciLocation = <%=luci.http.write_json(luci.dispatcher.context.requestpath)%>;</script>
+<script src="<%=media%>/menu-yuos.js?v=1.0.0-35"></script>
+</body>
+</html>

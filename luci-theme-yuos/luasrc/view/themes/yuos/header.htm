@@ -1,0 +1,83 @@
+<%
+	local util = require "luci.util"
+	local http = require "luci.http"
+	local disp = require "luci.dispatcher"
+	local board = util.ubus("system", "board") or {}
+	local node = disp.context.dispatched
+	local title = (node and node.title) and luci.i18n.translate(node.title) or "LuCI"
+	http.prepare_content("text/html")
+-%>
+<!DOCTYPE html>
+<html lang="<%=luci.i18n.context.lang%>">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+	<meta name="color-scheme" content="light dark">
+	<title><%=striptags((board.hostname or "YuOS") .. " · " .. title)%></title>
+	<link rel="icon" href="<%=media%>/favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="<%=media%>/cascade.css?v=1.0.0-35">
+	<link rel="stylesheet" href="<%=media%>/login.css?v=1.0.0-35">
+	<% if node and node.css then %><link rel="stylesheet" href="<%=resource%>/<%=node.css%>"><% end %>
+	<% if css then %><style title="text/css"><%= css %></style><% end %>
+	<script src="<%=resource%>/promis.min.js"></script>
+	<script src="<%=url('admin/translations', luci.i18n.context.lang)%>"></script>
+	<script src="<%=resource%>/cbi.js"></script>
+	<script src="<%=resource%>/luci.js"></script>
+</head>
+<body class="lang_<%=luci.i18n.context.lang%> yuos<%= (not blank_page and disp.context.authsession) and ' logged-in' or ' login-page' %>" data-page="<%=pcdata(table.concat(disp.context.requestpath, '-'))%>">
+<svg class="yuos-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+	<symbol id="i-logo" viewBox="0 0 32 32"><path d="M6 17a10 10 0 0 1 20 0M10 21a6 6 0 0 1 12 0M14 25a2 2 0 0 1 4 0"/><path d="M16 5v3"/></symbol>
+	<symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+	<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.2-3.3 8.6-8 10-4.7-1.4-8-4.8-8-10V6Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+	<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0"/><circle cx="12" cy="20" r=".7" fill="currentColor" stroke="none"/></symbol>
+	<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 16 0M12 12l5-4"/><path d="M7 20h10"/></symbol>
+	<symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="3"/><rect x="13" y="3" width="8" height="8" rx="3"/><rect x="3" y="13" width="8" height="8" rx="3"/><path d="M17 14v6M14 17h6"/></symbol>
+	<symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 4-.7 2.1-2 .9L4.2 6.5 2.8 9l1.5 1.7v2.6L2.8 15l1.4 2.5 2.1-.5 2 .9L9 20h6l.7-2.1 2-.9 2.1.5 1.4-2.5-1.5-1.7v-2.6L21.2 9l-1.4-2.5-2.1.5-2-.9L15 4Z" transform="translate(0 0) scale(.92) translate(1 1)"/><circle cx="12" cy="12" r="3"/></symbol>
+	<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 8l4 4-4 4M8 12h10"/></symbol>
+	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+	<symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="3"/><path d="M7 10V5m10 5V5M5 3l2 2m12-2-2 2"/><circle cx="8" cy="15" r="1" fill="currentColor" stroke="none"/><path d="M13 15h4"/></symbol>
+	<symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="11" rx="2"/><path d="M6 20h6m-3-5v5M19 8h2a1 1 0 0 1 1 1v11h-5V9a1 1 0 0 1 1-1Z"/></symbol>
+	<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+	<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v15m-6-6 6 6 6-6M5 21h14"/></symbol>
+	<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V6m-6 6 6-6 6 6M5 3h14"/></symbol>
+	<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+	<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+	<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+	<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+	<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+	<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3M10 10h4v4h-4z"/></symbol>
+	<symbol id="i-memory" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4m5-4v4m5-4v4M7 3v3m10-3v3M7 18v3m10-3v3"/></symbol>
+	<symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 9v9"/><circle cx="12" cy="18" r="1.5"/></symbol>
+	<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+</svg>
+<% if not blank_page and disp.context.authsession then %>
+<a class="yuos-skip" href="#maincontent">跳到主要内容</a>
+<div class="yuos-app">
+	<div class="yuos-scrim" id="yuos-scrim" hidden></div>
+	<aside class="yuos-sidebar" id="yuos-sidebar" aria-label="主导航">
+		<a class="yuos-brand" href="<%=url('admin/status/overview')%>" aria-label="YuOS 概览">
+			<span class="yuos-brand-mark"><svg><use href="#i-logo"/></svg></span>
+			<span><strong>YuOS</strong><small>自在连接</small></span>
+		</a>
+		<nav id="yuos-mainmenu" class="yuos-mainmenu"></nav>
+		<div class="yuos-sidebar-bottom">
+			<a class="yuos-logout" href="<%=url('admin/logout')%>"><svg><use href="#i-logout"/></svg><span>退出登录</span></a>
+			<div class="yuos-version">YuOS Theme · 1.0.0</div>
+		</div>
+	</aside>
+	<div class="yuos-workspace">
+		<header class="yuos-toolbar">
+			<button class="yuos-menu-toggle" id="yuos-menu-toggle" type="button" aria-label="打开导航" aria-controls="yuos-sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+			<div class="yuos-heading"><p id="yuos-eyebrow">路由器管理</p><h1 id="yuos-page-title">概览</h1></div>
+			<div class="yuos-toolbar-status"><span class="yuos-live-dot" aria-hidden="true"></span><span id="yuos-live-status">实时更新</span></div>
+		</header>
+		<main id="maincontent" class="yuos-content">
+			<div class="yuos-mobile-section" id="yuos-mobile-section" hidden></div>
+			<noscript><div class="alert-message warning"><h4>需要 JavaScript</h4><p>请开启 JavaScript 以使用 YuOS 管理路由器。</p></div></noscript>
+			<div id="tabmenu" style="display:none"></div>
+<% else %>
+<main id="maincontent" class="yuos-content">
+<% end %>

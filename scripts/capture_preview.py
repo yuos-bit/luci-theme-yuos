@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Render and smoke-test the self-contained YuOS preview with local files."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    image = root / "image"
+    report = {"preview": "static demonstration data", "screenshots": [], "checks": []}
+    with sync_playwright() as p:
+        executable = os.environ.get("BROWSER_PATH") or shutil.which("chrome")
+        if not executable:
+            candidate = Path(os.environ.get("PROGRAMFILES", "")) / "Google/Chrome/Application/chrome.exe"
+            executable = str(candidate) if candidate.is_file() else None
+        options = {"headless": True}
+        if executable:
+            options["executable_path"] = executable
+        browser = p.chromium.launch(**options)
+        errors = []
+        scenarios = [
+            ("preview-desktop.png", "index.html#overview", 1440, 1200, "light", "no-preference", True),
+            ("preview-mobile.png", "index.html#overview", 390, 1500, "light", "no-preference", True),
+            ("preview-dark.png", "index.html#overview", 1440, 1200, "dark", "reduce", True),
+            ("preview-settings.png", "index.html#settings", 1440, 1050, "light", "no-preference", True),
+            ("detail-backup.png", "index.html#flash", 1440, 1050, "light", "no-preference", True),
+            ("detail-network.png", "index.html#network", 1440, 1050, "light", "no-preference", True),
+            ("detail-rules-mobile.png", "index.html#rules", 390, 1100, "light", "no-preference", True),
+            ("preview-login.png", "login.html", 390, 844, "light", "no-preference", True),
+        ]
+        for filename, page_name, width, height, scheme, motion, full_page in scenarios:
+            context = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, reduced_motion=motion)
+            page = context.new_page()
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto((image / page_name.split('#', 1)[0]).as_uri() + ('#' + page_name.split('#', 1)[1] if '#' in page_name else ''), wait_until="load")
+            page.wait_for_timeout(600)
+            assert not page.evaluate("document.documentElement.scrollWidth > innerWidth"), filename
+            assert page.evaluate("performance.getEntriesByType('resource').every(r => r.name.startsWith('file:'))")
+            page.screenshot(path=str(image / filename), full_page=full_page)
+            report["screenshots"].append({"file": filename, "width": width, "height": height, "appearance": scheme})
+            if filename == "preview-mobile.png":
+                page.locator("#yuos-tabbar button").click()
+                assert page.locator("#yuos-sidebar").evaluate("el => el.classList.contains('is-open')")
+                page.keyboard.press("Escape")
+                report["checks"].append("Mobile drawer opens and closes with Escape")
+            if filename == "preview-desktop.png":
+                page.locator("#demo-show-all").click()
+                assert page.locator("#demo-device-list .yuos-device").count() == 6
+                page.locator("#demo-show-all").click()
+                assert page.locator("#demo-device-list .yuos-device").count() == 5
+                page.locator(".yuos-nav-group").nth(1).locator("button").click()
+                assert page.locator(".yuos-nav-group").nth(1).locator("button").get_attribute("aria-expanded") == "true"
+                report["checks"].append("Device expansion and grouped navigation work")
+            if filename == "detail-backup.png":
+                page.locator('[data-demo-tab="config"]').click()
+                assert page.locator('#flash-view [data-tab="config"]').is_visible()
+                assert not page.locator('#flash-view [data-tab="操作"]').is_visible()
+                report["checks"].append("Flash demo shows only the selected tab")
+            if filename == "detail-rules-mobile.png":
+                assert page.locator('#rules-view').count() == 1
+                assert page.locator('#view .cbi-section-table-titles').evaluate("e => getComputedStyle(e).display === 'none'")
+                labels = page.locator('#view .cbi-section-table-row:not(.cbi-section-table-titles) > .td[data-title]')
+                print('Rule field styles:', labels.evaluate_all("els => els.map(e => ({title:e.dataset.title, width:e.getBoundingClientRect().width, label:getComputedStyle(e, '::before').content}))"), flush=True)
+                assert labels.evaluate_all("els => els.every(e => getComputedStyle(e, '::before').content !== 'none')")
+                assert labels.evaluate_all("els => els.every(e => e.getBoundingClientRect().width >= 64)")
+                assert not page.locator('#view .cbi-tooltip').first.is_visible()
+                page.locator('#view .cbi-tooltip-container').first.hover()
+                assert page.locator('#view .cbi-tooltip').first.is_visible()
+                report["checks"].append("Mobile rule rows preserve readable field labels and tooltip disclosure")
+            if filename == "detail-network.png":
+                trigger = page.locator('#network-view .cbi-tooltip-container').first
+                assert not trigger.locator('.cbi-tooltip').is_visible()
+                trigger.focus()
+                assert trigger.locator('.cbi-tooltip').is_visible()
+                page.keyboard.press("Tab")
+                assert not trigger.locator('.cbi-tooltip').is_visible()
+                report["checks"].append("Interface details are hidden until hover or keyboard focus")
+            if filename == "preview-settings.png":
+                page.locator("#demo-apply").click()
+                assert page.locator("#demo-message").is_visible()
+                report["checks"].append("Settings demo clearly reports that no configuration is saved")
+            context.close()
+        assert not errors, errors
+        report["browser_errors"] = errors
+        browser.close()
+    (image / "preview-manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

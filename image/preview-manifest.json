@@ -1,0 +1,62 @@
+{
+  "preview": "static demonstration data",
+  "screenshots": [
+    {
+      "file": "preview-desktop.png",
+      "width": 1440,
+      "height": 1200,
+      "appearance": "light"
+    },
+    {
+      "file": "preview-mobile.png",
+      "width": 390,
+      "height": 1500,
+      "appearance": "light"
+    },
+    {
+      "file": "preview-dark.png",
+      "width": 1440,
+      "height": 1200,
+      "appearance": "dark"
+    },
+    {
+      "file": "preview-settings.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-backup.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-network.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-rules-mobile.png",
+      "width": 390,
+      "height": 1100,
+      "appearance": "light"
+    },
+    {
+      "file": "preview-login.png",
+      "width": 390,
+      "height": 844,
+      "appearance": "light"
+    }
+  ],
+  "checks": [
+    "Device expansion and grouped navigation work",
+    "Mobile drawer opens and closes with Escape",
+    "Settings demo clearly reports that no configuration is saved",
+    "Flash demo shows only the selected tab",
+    "Interface details are hidden until hover or keyboard focus",
+    "Mobile rule rows preserve readable field labels and tooltip disclosure"
+  ],
+  "browser_errors": []
+}

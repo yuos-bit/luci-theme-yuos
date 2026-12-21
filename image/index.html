@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
+	<title>YuOS · 交互设计预览</title>
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="cascade.css">
+		<style>
+			.demo-notice { position: relative; z-index: 20; margin: 0 0 20px; padding: 13px 16px; border: 1px solid var(--separator-soft); border-radius: 14px; background: var(--bg-cell); color: var(--label-2); font-size: var(--text-footnote); }
+			.demo-notice strong { color: var(--label); font-weight: 600; }
+		.preview-settings { max-width: 900px; }
+		.preview-settings .preview-field { display: grid; grid-template-columns: minmax(130px, .7fr) minmax(0, 1.3fr); align-items: center; gap: 20px; min-height: 64px; padding: 12px 0; border-top: 1px solid var(--separator-soft); }
+		.preview-settings .preview-field:first-child { border-top: 0; }
+		.preview-settings label { font-size: var(--text-subhead); font-weight: 500; }
+		.preview-settings select, .preview-settings input { width: 100%; }
+		.preview-settings .preview-switch { justify-self: end; width: 48px; height: 28px; accent-color: var(--accent-fill); }
+		.preview-settings .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 20px; }
+		.preview-settings .preview-message { margin-top: 16px; }
+		.preview-section-label { margin: 0 0 16px; color: var(--label-2); font-size: var(--text-footnote); }
+		@media (max-width: 899px) {
+			.demo-notice { margin-bottom: 16px; }
+			.preview-settings .preview-field { grid-template-columns: 1fr; gap: 8px; }
+			.preview-settings .preview-switch { justify-self: start; }
+		}
+		@media print { .demo-notice, .yuos-tabbar { display: none; } }
+	</style>
+</head>
+<body class="yuos logged-in">
+<svg class="yuos-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+	<symbol id="i-logo" viewBox="0 0 32 32"><path d="M6 17a10 10 0 0 1 20 0M10 21a6 6 0 0 1 12 0M14 25a2 2 0 0 1 4 0"/><path d="M16 5v3"/></symbol>
+	<symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+	<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.2-3.3 8.6-8 10-4.7-1.4-8-4.8-8-10V6Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+	<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0"/><circle cx="12" cy="20" r=".7" fill="currentColor" stroke="none"/></symbol>
+	<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 16 0M12 12l5-4"/><path d="M7 20h10"/></symbol>
+	<symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="3"/><rect x="13" y="3" width="8" height="8" rx="3"/><rect x="3" y="13" width="8" height="8" rx="3"/><path d="M17 14v6M14 17h6"/></symbol>
+	<symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 4-.7 2.1-2 .9L4.2 6.5 2.8 9l1.5 1.7v2.6L2.8 15l1.4 2.5 2.1-.5 2 .9L9 20h6l.7-2.1 2-.9 2.1.5 1.4-2.5-1.5-1.7v-2.6L21.2 9l-1.4-2.5-2.1.5-2-.9L15 4Z"/><circle cx="12" cy="12" r="3"/></symbol>
+	<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 8l4 4-4 4M8 12h10"/></symbol>
+	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+	<symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="3"/><path d="M7 10V5m10 5V5M5 3l2 2m12-2-2 2"/><circle cx="8" cy="15" r="1" fill="currentColor" stroke="none"/><path d="M13 15h4"/></symbol>
+	<symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="11" rx="2"/><path d="M6 20h6m-3-5v5M19 8h2a1 1 0 0 1 1 1v11h-5V9a1 1 0 0 1 1-1Z"/></symbol>
+	<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+	<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v15m-6-6 6 6 6-6M5 21h14"/></symbol>
+	<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V6m-6 6 6-6 6 6M5 3h14"/></symbol>
+	<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+	<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+	<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+	<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3M10 10h4v4h-4z"/></symbol>
+	<symbol id="i-memory" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4m5-4v4m5-4v4M7 3v3m10-3v3M7 18v3m10-3v3"/></symbol>
+	<symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 9v9"/><circle cx="12" cy="18" r="1.5"/></symbol>
+</svg>
+<a class="yuos-skip" href="#maincontent">跳到主要内容</a>
+<div class="yuos-app">
+	<div class="yuos-scrim" id="yuos-scrim" hidden></div>
+	<aside class="yuos-sidebar" id="yuos-sidebar" aria-label="主导航">
+		<a class="yuos-brand" href="#overview" aria-label="YuOS 概览"><span class="yuos-brand-mark"><svg><use href="#i-logo"/></svg></span><span><strong>YuOS</strong><small>自在连接</small></span></a>
+		<nav id="yuos-mainmenu" class="yuos-mainmenu"></nav>
+		<div class="yuos-sidebar-bottom"><a class="yuos-logout" href="login.html"><svg><use href="#i-logout"/></svg><span>登录页预览</span></a><div class="yuos-version">YuOS Theme · 1.0.0</div></div>
+	</aside>
+	<div class="yuos-workspace">
+		<header class="yuos-toolbar"><button class="yuos-menu-toggle" id="yuos-menu-toggle" type="button" aria-label="打开导航" aria-controls="yuos-sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button><div class="yuos-heading"><p id="yuos-eyebrow">连接、终端与设备状态</p><h1 id="yuos-page-title">概览</h1></div><div class="yuos-toolbar-status"><span class="yuos-live-dot" aria-hidden="true"></span><span id="yuos-live-status">演示数据</span></div></header>
+		<main id="maincontent" class="yuos-content">
+			<div class="yuos-mobile-section" id="yuos-mobile-section" hidden></div>
+			<p class="demo-notice"><strong>离线设计预览</strong> · 以下设备、地址与速率均为虚构演示数据，不会连接路由器。点击左侧分组可展开导航；移动端点击“更多”。</p>
+			<section class="yuos-overview" id="overview-view" aria-label="网络概览演示">
+				<div class="yuos-overview-intro"><div><h2>一切连接，尽在掌握</h2><p>互联网、路由器与终端的实时连接状态</p></div><span class="yuos-badge"><span>互联网已连接</span><svg aria-hidden="true"><use href="#i-check"/></svg></span></div>
+				<section class="yuos-hero" aria-label="互联网到本机再到终端的连接拓扑">
+					<div class="yuos-topology">
+						<div class="yuos-topology-node"><div class="yuos-node-icon"><svg aria-hidden="true"><use href="#i-globe"/></svg></div><strong>互联网</strong><small>203.0.113.10</small></div>
+						<div class="yuos-link is-connected"><span class="yuos-packet"></span><span class="yuos-packet is-reverse"></span></div>
+						<div class="yuos-topology-node"><div class="yuos-node-icon"><svg aria-hidden="true"><use href="#i-router"/></svg></div><strong>YuOS Router</strong><small>AX3000 · 演示型号</small></div>
+						<div class="yuos-link is-connected"><span class="yuos-packet"></span><span class="yuos-packet is-reverse"></span></div>
+						<div class="yuos-topology-node"><div class="yuos-node-icon"><svg aria-hidden="true"><use href="#i-devices"/></svg></div><strong id="demo-device-count">6 台在线</strong><small>Wi-Fi 已关联</small></div>
+					</div>
+					<div class="yuos-hero-rates"><div class="yuos-rate"><svg aria-hidden="true"><use href="#i-down"/></svg>下载<strong>8.6 MB/s</strong></div><div class="yuos-rate"><svg aria-hidden="true"><use href="#i-up"/></svg>上传<strong>1.2 MB/s</strong></div></div>
+				</section>
+				<section class="yuos-stats" aria-label="设备运行指标">
+					<article class="yuos-stat"><div class="yuos-stat-heading"><svg aria-hidden="true"><use href="#i-cpu"/></svg>CPU 使用率</div><strong class="yuos-stat-value">18%</strong><small class="yuos-stat-detail">运行 12 天 8 小时</small><div class="yuos-meter" aria-hidden="true"><span style="width:18%"></span></div></article>
+					<article class="yuos-stat"><div class="yuos-stat-heading"><svg aria-hidden="true"><use href="#i-memory"/></svg>内存使用</div><strong class="yuos-stat-value">42%</strong><small class="yuos-stat-detail">215 MB / 512 MB</small><div class="yuos-meter" aria-hidden="true"><span style="width:42%"></span></div></article>
+					<article class="yuos-stat"><div class="yuos-stat-heading"><svg aria-hidden="true"><use href="#i-wifi"/></svg>无线网络</div><strong class="yuos-stat-value">2 / 2</strong><small class="yuos-stat-detail">双频无线网络已启用</small></article>
+					<article class="yuos-stat"><div class="yuos-stat-heading"><svg aria-hidden="true"><use href="#i-temp"/></svg>设备温度</div><strong class="yuos-stat-value">46.2°C</strong><small class="yuos-stat-detail">设备运行状态正常</small></article>
+				</section>
+				<div class="yuos-overview-grid">
+					<section class="yuos-card"><div class="yuos-card-header"><h3>无线终端</h3><small>演示设备</small></div><div class="yuos-device-list" id="demo-device-list"></div><p class="yuos-section-note">实际主题通过无线 AP 关联列表统计在线终端，不把 DHCP 历史租约当作在线设备。</p><div class="yuos-section-actions"><button id="demo-show-all" type="button" aria-expanded="false" aria-controls="demo-device-list">查看全部终端</button></div></section>
+					<section class="yuos-card"><div class="yuos-card-header"><h3>本机信息</h3><a href="#settings">系统设置<svg aria-hidden="true"><use href="#i-chevron"/></svg></a></div><dl class="yuos-info-list"><div><dt>设备型号</dt><dd>YuOS AX3000</dd></div><div><dt>固件版本</dt><dd>OpenWrt 21.02</dd></div><div><dt>运行时间</dt><dd>12 天 8 小时</dd></div><div><dt>局域网地址</dt><dd>192.168.31.1</dd></div><div><dt>外网地址</dt><dd>203.0.113.10</dd></div><div><dt>DNS 服务</dt><dd>自动获取</dd></div><div><dt>可用内存</dt><dd>297 MB</dd></div></dl></section>
+				</div>
+			</section>
+			<section class="preview-settings" id="settings-view" hidden aria-labelledby="settings-title">
+				<h2 id="settings-title">系统设置</h2><p class="yuos-section-note">保留 LuCI 原生表单、权限和保存流程；YuOS 只统一视觉层级。以下为不可提交的演示表单。</p>
+				<div class="cbi-section"><h3>系统属性</h3><div class="preview-field"><label for="demo-hostname">主机名</label><input id="demo-hostname" type="text" value="YuOS-Router"></div><div class="preview-field"><label for="demo-timezone">时区</label><select id="demo-timezone"><option>Asia/Shanghai</option><option>UTC</option></select></div><div class="preview-field"><label for="demo-language">界面语言</label><select id="demo-language"><option>简体中文</option><option>English</option></select></div><div class="preview-field"><label for="demo-ntp">启用 NTP 客户端</label><input class="preview-switch" id="demo-ntp" type="checkbox" checked></div><div class="preview-field"><label for="demo-log">系统日志</label><textarea id="demo-log" readonly>系统已就绪。此为静态预览文本。</textarea></div><div class="preview-actions"><button class="cbi-button cbi-button-apply" type="button" id="demo-apply">保存并应用</button><button class="cbi-button" type="button" id="demo-reset">还原演示</button></div><p class="preview-message" id="demo-message" role="status" hidden>这是离线预览，不会向路由器写入任何设置。</p></div>
+			</section>
+			<section class="preview-flash" id="flash-view" hidden aria-label="备份与升级演示">
+				<ul class="cbi-tabmenu" aria-label="备份视图"><li class="cbi-tab"><a href="#flash" data-demo-tab="操作">操作</a></li><li class="cbi-tab-disabled"><a href="#flash-config" data-demo-tab="config">配置</a></li></ul>
+				<div data-initialized>
+					<div data-tab="操作" data-tab-active="true">
+						<div class="cbi-section"><h3>备份</h3><p class="cbi-section-descr">生成当前配置的备份归档。此演示不会读取或下载设备配置。</p><div class="cbi-value"><label class="cbi-value-title">下载备份</label><div class="cbi-value-field"><button class="cbi-button cbi-button-action demo-action" type="button">生成备份</button></div></div></div>
+						<div class="cbi-section"><h3>恢复</h3><p class="cbi-section-descr">演示恢复区域使用与普通表单一致的分组和操作间距。</p><div class="cbi-value"><label class="cbi-value-title">恢复配置</label><div class="cbi-value-field"><button class="cbi-button cbi-button-action demo-action" type="button">上传备份…</button><p class="cbi-value-description">离线演示不接收文件，也不会执行恢复。</p></div></div></div>
+					</div>
+					<div data-tab="config" data-tab-active="false">
+						<div class="cbi-section"><h3>配置</h3><p class="cbi-section-descr">选择“配置”时只显示这一组内容。以下为静态演示文本。</p><textarea readonly aria-label="备份配置示例"># 离线演示配置
+/etc/config/network
+/etc/config/wireless</textarea></div>
+					</div>
+				</div>
+			</section>
+			<section class="preview-network" id="network-view" hidden aria-label="网络接口演示">
+				<ul class="cbi-tabmenu" aria-label="网络视图"><li class="cbi-tab"><a href="#network">接口</a></li><li class="cbi-tab-disabled"><a href="#network-devices">设备</a></li></ul>
+				<div class="cbi-section" id="cbi-network-interface"><h3>接口</h3><div class="cbi-section-table">
+					<div class="cbi-section-table-row"><div class="td"><div class="ifacebox"><div class="ifacebox-head"><strong>LAN</strong></div><div class="ifacebox-body"><div class="cbi-tooltip-container" tabindex="0" aria-label="以太网适配器，演示设备已连接">⌁<span class="cbi-tooltip ifacebadge">演示网桥 · br-demo · 已连接</span></div><br><small>br-demo</small></div></div></div><div class="td cbi-value-field"><strong>协议:</strong> 静态地址<br><strong>运行时间:</strong> 12 天 8 小时<br><strong>接收:</strong> 42.8 GB<br><strong>发送:</strong> 18.6 GB<br><strong>IPv4:</strong> 192.168.31.1/24</div><div class="td cbi-section-actions"><div><button type="button" class="cbi-button demo-action">重启</button><button type="button" class="cbi-button demo-action">停止</button><button type="button" class="cbi-button cbi-button-edit demo-action">编辑</button><button type="button" class="cbi-button cbi-button-remove demo-action">删除</button></div></div></div>
+					<div class="cbi-section-table-row"><div class="td"><div class="ifacebox"><div class="ifacebox-head" style="--zone-color-rgb:240,144,144"><strong>WAN</strong></div><div class="ifacebox-body"><div class="cbi-tooltip-container" tabindex="0" aria-label="WAN 演示网卡已连接">⌁<span class="cbi-tooltip ifacebadge">演示以太网适配器 · 已连接</span></div><br><small>eth-demo</small></div></div></div><div class="td cbi-value-field"><strong>协议:</strong> DHCP 客户端<br><strong>运行时间:</strong> 12 天 8 小时<br><strong>接收:</strong> 36.2 GB<br><strong>发送:</strong> 9.7 GB<br><strong>IPv4:</strong> 203.0.113.10/24</div><div class="td cbi-section-actions"><div><button type="button" class="cbi-button demo-action">重启</button><button type="button" class="cbi-button demo-action">停止</button><button type="button" class="cbi-button cbi-button-edit demo-action">编辑</button><button type="button" class="cbi-button cbi-button-remove demo-action">删除</button></div></div></div>
+				</div></div>
+			</section>
+			<section class="preview-rules" id="rules-view" hidden aria-label="通信规则演示">
+				<div id="view">
+				<p class="cbi-section-descr">以下为虚构规则，用于演示桌面表格、手机字段列表和渐进披露的协议说明。</p>
+				<div class="cbi-section"><h3>通信规则</h3><div class="cbi-section-table">
+					<div class="cbi-section-table-titles"><div class="th cbi-section-table-cell">匹配规则</div><div class="th cbi-section-table-cell">操作</div><div class="th cbi-section-table-cell">启用</div><div class="th cbi-section-table-cell"></div></div>
+					<div class="cbi-section-table-row" data-title="允许演示管理请求"><div class="td" data-title="匹配规则"><small>入站 IPv4，协议 <var class="cbi-tooltip-container" tabindex="0">ICMP<span class="cbi-tooltip">演示协议说明：回显请求。</span></var><br>来自 <span class="zonebadge" style="--zone-color-rgb:240,144,144"><strong>wan</strong></span><br>到 <span class="zonebadge"><em>此设备</em></span></small></div><div class="td" data-title="操作">接受 入站</div><div class="td" data-title="启用"><input type="checkbox" checked aria-label="启用演示规则"></div><div class="td cbi-section-actions"><div><button class="cbi-button" type="button" aria-label="拖动排序" title="拖动以重排">☰</button><button class="cbi-button cbi-button-edit demo-action" type="button">编辑</button><button class="cbi-button cbi-button-remove demo-action" type="button">删除</button></div></div></div>
+					<div class="cbi-section-table-row" data-title="允许演示服务"><div class="td" data-title="匹配规则"><small>入站 IPv4，协议 UDP<br>来自 <span class="zonebadge" style="--zone-color-rgb:240,144,144"><strong>wan</strong></span><br>到 <span class="zonebadge"><em>此设备</em></span>，端口 68</small></div><div class="td" data-title="操作">接受 入站</div><div class="td" data-title="启用"><input type="checkbox" checked aria-label="启用演示服务规则"></div><div class="td cbi-section-actions"><div><button class="cbi-button" type="button" aria-label="拖动排序" title="拖动以重排">☰</button><button class="cbi-button cbi-button-edit demo-action" type="button">编辑</button><button class="cbi-button cbi-button-remove demo-action" type="button">删除</button></div></div></div>
+				</div></div>
+				</div>
+			</section>
+		</main>
+		<footer class="yuos-footer"><span>YuOS · 简洁，让连接更清晰</span><span>LuCI · OpenWrt</span></footer>
+	</div>
+	<nav class="yuos-tabbar" id="yuos-tabbar" aria-label="移动端导航"></nav>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>
