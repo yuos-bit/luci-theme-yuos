@@ -5,7 +5,7 @@ CLAUDE.md
 scripts/inspect_*.py
 scripts/preview_detail_candidate.py
 luci-theme-yuos_*_all.ipk
-!luci-theme-yuos_1.0.0-40_all.ipk
+!luci-theme-yuos_1.0.0-41_all.ipk
 test-desktop.png
 scripts/debug_unicode.py
 __pycache__/

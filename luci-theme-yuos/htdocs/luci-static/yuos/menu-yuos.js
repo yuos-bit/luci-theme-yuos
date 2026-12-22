@@ -302,6 +302,52 @@
 		});
 	}
 
+	function setupPackageSpace() {
+		if ((window.luciLocation || []).join('/') !== 'admin/system/opkg') return;
+		var controls = document.querySelector('#view > .controls');
+		var view = document.getElementById('view');
+		if (!view || !controls) return;
+		view.classList.add('yuos-opkg');
+		controls.classList.add('yuos-opkg-tools');
+		var space = controls.querySelector(':scope > div:has(> .cbi-progressbar)');
+		var filter = controls.querySelector('input[name="filter"]');
+		var install = controls.querySelector('input[name="install"]');
+		var update = controls.querySelector('[data-command="update"]');
+		if (space) space.classList.add('yuos-opkg-space');
+		if (filter) filter.closest('.controls > div').classList.add('yuos-opkg-filter');
+		if (install) install.closest('.controls > div').classList.add('yuos-opkg-install');
+		if (update) update.closest('.controls > div').classList.add('yuos-opkg-actions');
+		var tabs = view.querySelector(':scope > .cbi-tabmenu');
+		var pager = view.querySelector('#pager');
+		if (tabs) tabs.classList.add('yuos-opkg-modes');
+		if (pager) pager.parentElement.classList.add('yuos-opkg-pagination');
+		var headers = view.querySelectorAll('#packages .cbi-section-table-titles > .th');
+		view.querySelectorAll('#packages .tr:not(.cbi-section-table-titles)').forEach(function (row) {
+			Array.prototype.forEach.call(row.children, function (cell, index) {
+				if (headers[index]) cell.setAttribute('data-title', headers[index].textContent.trim());
+			});
+		});
+		var label = space && space.querySelector('label');
+		var bar = space && space.querySelector(':scope > .cbi-progressbar');
+		var heading = space && space.querySelector(':scope > .yuos-opkg-space-heading');
+		if (!label || !bar) return;
+		var match = (bar.getAttribute('title') || '').match(/^\s*(\d+(?:\.\d+)?)%\s*\(([^)]+)\)\s*$/);
+		if (heading) {
+			var current = heading.querySelector('.yuos-opkg-space-value');
+			var text = match ? match[1] + '% · ' + match[2] : '';
+			if (current.textContent !== text) current.textContent = text;
+			return;
+		}
+		heading = document.createElement('div');
+		heading.className = 'yuos-opkg-space-heading';
+		space.insertBefore(heading, label);
+		heading.appendChild(label);
+		var value = document.createElement('small');
+		value.className = 'yuos-opkg-space-value';
+		value.textContent = match ? match[1] + '% · ' + match[2] : '';
+		heading.appendChild(value);
+	}
+
 	function compatibilityFixes() {
 		var path = (window.luciLocation || []).join('/');
 		if (path !== 'admin/network/turboacc' || document.querySelector('.yuos-native-notice')) return;
@@ -347,10 +393,12 @@
 		mountOverview();
 		setupTooltips();
 		compatibilityFixes();
+		setupPackageSpace();
 		new MutationObserver(function () {
 			compatibilityFixes();
+			setupPackageSpace();
 			setupTooltips();
-		}).observe(document.body, { childList: true, subtree: true });
+		}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
 	}
 
 	window.YuOS = { groups: GROUPS, resolveMenu: resolve, svg: svg };

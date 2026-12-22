@@ -147,6 +147,69 @@ with sync_playwright() as p:
             if name == 'opkg':
                 result['packageControls'] = page.locator('#view > .controls').count()
                 assert result['packageControls'] >= 1 and page.locator('#packages').count() == 1, (mode, name, result)
+                page.locator('.yuos-opkg-modes > li[data-mode="installed"] > a').click()
+                page.wait_for_timeout(300)
+                assert page.locator('.yuos-opkg-modes > li.cbi-tab').get_attribute('data-mode') == 'installed'
+                result['installedPackageRows'] = page.locator('#packages .tr:not(.cbi-section-table-titles):not(.placeholder)').count()
+                assert result['installedPackageRows'] > 0, (mode, name, result)
+                result['packageLayout'] = page.evaluate("""() => {
+                    const space = document.querySelector('.yuos-opkg-space');
+                    const label = space.querySelector('label');
+                    const value = space.querySelector('.yuos-opkg-space-value');
+                    const bar = space.querySelector('.cbi-progressbar');
+                    const title = bar.getAttribute('title');
+                    const match = title.match(/^\\s*(\\d+(?:\\.\\d+)?)%\\s*\\(([^)]+)\\)\\s*$/);
+                    const rect = element => element.getBoundingClientRect();
+                    const rows = [...document.querySelectorAll('#packages .tr:not(.cbi-section-table-titles):not(.placeholder)')];
+                    return {
+                        leftAligned: Math.abs(rect(label).left - rect(space).left) <= 1,
+                        sameLine: Math.abs(rect(label).top - rect(value).top) <= 3,
+                        matchesNativeTitle: !!match && value.textContent === match[1] + '% · ' + match[2],
+                        nativeTitle: title,
+                        controlGroups: document.querySelectorAll('.yuos-opkg-tools > *').length,
+                        headings: space.querySelectorAll('.yuos-opkg-space-heading').length,
+                        values: space.querySelectorAll('.yuos-opkg-space-value').length,
+                        labels: space.querySelectorAll('label').length,
+                        pagerPreserved: document.querySelector('#pager').parentElement.classList.contains('yuos-opkg-pagination'),
+                        secondaryButtons: [...document.querySelectorAll('.yuos-opkg-actions .btn')].map(button => ({
+                            background: getComputedStyle(button).backgroundColor,
+                            color: getComputedStyle(button).color
+                        })),
+                        rows: rows.slice(0, 5).map(row => ({
+                            display: getComputedStyle(row).display,
+                            fields: [...row.children].map(cell => ({
+                                title: cell.dataset.title,
+                                label: getComputedStyle(cell, '::before').content,
+                                withinRow: rect(cell).right <= rect(row).right + 1
+                            }))
+                        }))
+                    };
+                }""")
+                layout = result['packageLayout']
+                assert layout['leftAligned'] and layout['sameLine'] and layout['matchesNativeTitle'], (mode, name, layout)
+                assert layout['controlGroups'] == 4 and layout['headings'] == 1 and layout['values'] == 1 and layout['labels'] == 1, (mode, name, layout)
+                assert layout['pagerPreserved'] and layout['rows'], (mode, name, layout)
+                assert all(len(row['fields']) == 5 and all(cell['title'] and cell['withinRow'] for cell in row['fields'][:4]) and row['fields'][4]['withinRow'] for row in layout['rows']), (mode, name, layout)
+                assert all(button['background'] == layout['secondaryButtons'][0]['background'] and button['color'] == layout['secondaryButtons'][0]['color'] for button in layout['secondaryButtons']), (mode, name, layout)
+                if mode == 'mobile':
+                    assert all(row['display'] == 'grid' and all(cell['label'] != 'none' for cell in row['fields'][:4]) for row in layout['rows']), (mode, name, layout)
+                page.locator('.yuos-opkg-modes > li[data-mode="installed"] > a').click()
+                page.wait_for_timeout(300)
+                assert page.locator('.yuos-opkg-modes > li.cbi-tab').get_attribute('data-mode') == 'installed'
+                page.locator('input[name="filter"]').fill('yuos-no-matching-package-demo')
+                page.locator('input[name="filter"]').press('Space')
+                page.locator('input[name="filter"]').press('Backspace')
+                page.wait_for_timeout(700)
+                assert page.locator('#packages .placeholder').count() == 1, (mode, name, result)
+                assert page.locator('.yuos-opkg-space-heading, .yuos-opkg-space-value').count() == 2
+                if mode == 'mobile':
+                    assert page.locator('#packages .placeholder').evaluate("e=>getComputedStyle(e).display==='block'")
+                page.locator('.yuos-opkg-filter button').click()
+                page.wait_for_timeout(350)
+                assert page.locator('input[name="filter"]').input_value() == ''
+                page.locator('.yuos-opkg-modes > li[data-mode="available"] > a').click()
+                page.wait_for_timeout(250)
+                result['safePackageInteractions'] = ['installed', 'no-match-filter', 'clear-filter', 'available']
             if name == 'overview':
                 assert not result['advanced'] and not result['originalStatus'], result
             if name == 'flash':

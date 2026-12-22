@@ -37,6 +37,8 @@ def main():
             ("detail-turboacc.png", "index.html#turboacc", 1440, 1050, "light", "no-preference", True),
             ("detail-passwall.png", "index.html#passwall", 1440, 1050, "light", "no-preference", True),
             ("detail-opkg.png", "index.html#opkg", 1440, 1050, "light", "no-preference", True),
+            ("detail-opkg-mobile.png", "index.html#opkg", 390, 844, "light", "no-preference", True),
+            ("detail-opkg-dark.png", "index.html#opkg", 1440, 1050, "dark", "no-preference", True),
             ("detail-network-mobile.png", "index.html#network", 390, 1100, "light", "no-preference", True),
             ("detail-diagnostics-mobile.png", "index.html#diagnostics", 390, 1100, "light", "no-preference", True),
             ("detail-passwall-mobile.png", "index.html#passwall", 390, 1100, "light", "no-preference", True),
@@ -90,9 +92,51 @@ def main():
                 page.keyboard.press("Tab")
                 assert not trigger.locator('.cbi-tooltip').is_visible()
                 report["checks"].append("Interface details are hidden until hover or keyboard focus")
+            if filename.startswith("detail-opkg"):
+                package_layout = page.evaluate("""() => {
+                    const space = document.querySelector('.yuos-opkg-space');
+                    const label = space.querySelector('label');
+                    const value = space.querySelector('.yuos-opkg-space-value');
+                    const match = space.querySelector('.cbi-progressbar').title.match(/^(\\d+(?:\\.\\d+)?)%\\s*\\(([^)]+)\\)$/);
+                    const rect = element => element.getBoundingClientRect();
+                    return {
+                        leftAligned: Math.abs(rect(label).left - rect(space).left) <= 1,
+                        sameLine: Math.abs(rect(label).top - rect(value).top) <= 3,
+                        matchesNativeTitle: !!match && value.textContent === match[1] + '% · ' + match[2],
+                        unique: space.querySelectorAll('.yuos-opkg-space-heading, .yuos-opkg-space-value, label').length === 3,
+                        controlGroups: document.querySelectorAll('.yuos-opkg-tools > *').length,
+                        fields: [...document.querySelectorAll('#packages .tr:not(.cbi-section-table-titles) > .td')].map(cell => ({
+                            title: cell.dataset.title,
+                            label: getComputedStyle(cell, '::before').content,
+                            withinRow: rect(cell).right <= rect(cell.closest('tr')).right + 1
+                        }))
+                    };
+                }""")
+                assert all(package_layout[key] for key in ["leftAligned", "sameLine", "matchesNativeTitle", "unique"]), (filename, package_layout)
+                assert package_layout["controlGroups"] == 4, (filename, package_layout)
+                assert all(field["withinRow"] for field in package_layout["fields"]), (filename, package_layout)
+                if filename == "detail-opkg-mobile.png":
+                    assert all(field["title"] and field["label"] != "none" for field in package_layout["fields"][:4]), (filename, package_layout)
+                    page.locator("#packages .tr:not(.cbi-section-table-titles)").first.scroll_into_view_if_needed()
+                    page.locator("#yuos-tabbar").evaluate("element => element.hidden = true")
+                    page.evaluate("window.scrollTo(0, 0)")
+                    page.screenshot(path=str(image / filename), full_page=True)
+                if filename == "detail-opkg.png":
+                    page.locator('#opkg-view li[data-mode="installed"] > a').click()
+                    assert page.locator('#packages .tr:not(.cbi-section-table-titles)').count() == 2
+                    page.locator("#demo-filter").fill("yuos-no-matching-package-demo")
+                    assert page.locator("#packages .placeholder").count() == 1
+                    assert page.locator('.yuos-opkg-space-heading, .yuos-opkg-space-value').count() == 2
+                    page.locator("#demo-filter-clear").click()
+                    assert page.locator("#demo-filter").input_value() == ""
+                    page.locator('#opkg-view li[data-mode="available"] > a').click()
+                    page.locator('#packages .demo-action').first.click()
+                    assert "不会读取、上传或修改路由器配置" in page.locator("#demo-message").inner_text()
+                    report["checks"].append("Package capacity, safe filtering, field labels and offline actions work")
             if filename == "preview-settings.png":
                 page.locator("#demo-apply").click()
                 assert page.locator("#demo-message").is_visible()
+                assert "不会向路由器写入任何设置" in page.locator("#demo-message").inner_text()
                 report["checks"].append("Settings demo clearly reports that no configuration is saved")
             context.close()
         assert not errors, errors

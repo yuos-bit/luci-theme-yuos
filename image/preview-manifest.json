@@ -62,6 +62,18 @@
       "appearance": "light"
     },
     {
+      "file": "detail-opkg-mobile.png",
+      "width": 390,
+      "height": 844,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-opkg-dark.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "dark"
+    },
+    {
       "file": "detail-network-mobile.png",
       "width": 390,
       "height": 1100,
@@ -98,6 +110,7 @@
     "Settings demo clearly reports that no configuration is saved",
     "Flash demo shows only the selected tab",
     "Interface details are hidden until hover or keyboard focus",
+    "Package capacity, safe filtering, field labels and offline actions work",
     "Mobile rule rows preserve readable field labels and tooltip disclosure"
   ],
   "browser_errors": []

@@ -124,6 +124,82 @@
 		mobile.appendChild(toggle);
 		mobile.appendChild(list);
 	}
+	var demoPackages = [
+		['luci-app-demo', '1.0.0-1', '24 KB', '离线示例软件包', 'available'],
+		['luci-i18n-demo-zh-cn', '1.0.0-1', '8 KB', '简体中文示例翻译', 'available'],
+		['luci-app-example', '2.1.0-3', '32 KB', '已安装的虚构演示软件包', 'installed'],
+		['luci-i18n-example-zh-cn', '2.1.0-3', '12 KB', '已安装的虚构中文翻译', 'installed']
+	];
+	var demoPackageMode = 'available';
+	function setupPackagePreview() {
+		var view = document.querySelector('#opkg-view #view');
+		var controls = view.querySelector(':scope > .controls');
+		view.classList.add('yuos-opkg');
+		controls.classList.add('yuos-opkg-tools');
+		controls.children[0].classList.add('yuos-opkg-space');
+		controls.children[1].classList.add('yuos-opkg-filter');
+		controls.children[2].classList.add('yuos-opkg-install');
+		controls.children[3].classList.add('yuos-opkg-actions');
+		view.querySelector(':scope > .cbi-tabmenu').classList.add('yuos-opkg-modes');
+		document.getElementById('pager').parentElement.classList.add('yuos-opkg-pagination');
+		var space = controls.children[0];
+		var heading = document.createElement('div');
+		heading.className = 'yuos-opkg-space-heading';
+		heading.appendChild(space.querySelector('label'));
+		var value = document.createElement('small');
+		value.className = 'yuos-opkg-space-value';
+		value.textContent = space.querySelector('.cbi-progressbar').title.replace(/\s*\(([^)]+)\)/, ' · $1');
+		heading.appendChild(value);
+		space.insertBefore(heading, space.firstChild);
+	}
+	function renderDemoPackages() {
+		var filter = document.getElementById('demo-filter').value.trim().toLowerCase();
+		var body = document.getElementById('demo-package-list');
+		body.textContent = '';
+		var matches = demoPackages.filter(function (data) {
+			return (data[4] === 'available') === (demoPackageMode === 'available') &&
+				(!filter || data[0].toLowerCase().indexOf(filter) !== -1 || data[3].toLowerCase().indexOf(filter) !== -1);
+		});
+		document.querySelectorAll('#opkg-view .yuos-opkg-modes > li').forEach(function (tab) {
+			var selected = tab.getAttribute('data-mode') === demoPackageMode;
+			tab.className = selected ? 'cbi-tab' : 'cbi-tab-disabled';
+			if (selected) tab.querySelector('a').setAttribute('aria-current', 'page');
+			else tab.querySelector('a').removeAttribute('aria-current');
+		});
+		document.querySelector('#pager .text').textContent = matches.length ? '正在显示 1-' + matches.length + '，共 ' + matches.length + ' 个' : '没有软件包';
+		if (!matches.length) {
+			var empty = document.createElement('tr');
+			empty.className = 'tr placeholder';
+			var cell = document.createElement('td');
+			cell.colSpan = 5;
+			cell.className = 'td';
+			cell.textContent = '没有匹配的虚构演示软件包';
+			empty.appendChild(cell);
+			body.appendChild(empty);
+			return;
+		}
+		var headers = document.querySelectorAll('#packages .cbi-section-table-titles > .th');
+		matches.forEach(function (data) {
+			var row = document.createElement('tr');
+			row.className = 'tr';
+			data.slice(0, 4).forEach(function (text, index) {
+				var cell = document.createElement('td');
+				cell.className = 'td';
+				cell.textContent = text;
+				cell.setAttribute('data-title', headers[index].textContent.trim());
+				row.appendChild(cell);
+			});
+			var action = document.createElement('td');
+			action.className = 'td';
+			var button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'btn demo-action ' + (data[4] === 'available' ? 'cbi-button-action' : 'cbi-button-negative');
+			button.textContent = data[4] === 'available' ? '安装…' : '移除…';
+			action.appendChild(button);
+			row.appendChild(action);
+			body.appendChild(row);
+		});
+	}
 	function renderDevices(expanded) {
 		var list = document.getElementById('demo-device-list');
 		list.textContent = '';
@@ -190,7 +266,9 @@
 		renderDevices(this.getAttribute('aria-expanded') !== 'true');
 	});
 	document.getElementById('demo-apply').addEventListener('click', function () {
-		document.getElementById('demo-message').hidden = false;
+		var message = document.getElementById('demo-message');
+		message.textContent = '这是离线预览，不会向路由器写入任何设置。';
+		message.hidden = false;
 	});
 	document.getElementById('demo-reset').addEventListener('click', function () {
 		document.getElementById('demo-hostname').value = 'YuOS-Router';
@@ -198,14 +276,30 @@
 		document.getElementById('demo-language').selectedIndex = 0;
 		document.getElementById('demo-ntp').checked = true;
 		document.getElementById('demo-message').hidden = true;
+		document.getElementById('demo-message').textContent = '这是离线预览，不会向路由器写入任何设置。';
 	});
-	document.querySelectorAll('.demo-action').forEach(function (button) {
-		button.addEventListener('click', function () {
-			document.getElementById('demo-message').hidden = false;
-			document.getElementById('demo-message').textContent = '这是离线功能演示，不会读取、上传或修改路由器配置。';
+	document.getElementById('demo-filter').addEventListener('input', renderDemoPackages);
+	document.getElementById('demo-filter-clear').addEventListener('click', function () {
+		document.getElementById('demo-filter').value = '';
+		renderDemoPackages();
+	});
+	document.querySelectorAll('#opkg-view .yuos-opkg-modes > li > a').forEach(function (tab) {
+		tab.addEventListener('click', function (event) {
+			event.preventDefault();
+			demoPackageMode = tab.parentElement.getAttribute('data-mode');
+			renderDemoPackages();
 		});
 	});
 	window.addEventListener('hashchange', route);
+	document.addEventListener('click', function (event) {
+		if (event.target.closest('.demo-action')) {
+			document.getElementById('demo-message').hidden = false;
+			document.getElementById('demo-message').textContent = '这是离线功能演示，不会读取、上传或修改路由器配置。';
+			document.getElementById('maincontent').appendChild(document.getElementById('demo-message'));
+		}
+	});
+	setupPackagePreview();
 	renderDevices(false);
+	renderDemoPackages();
 	route();
 }());

@@ -502,6 +502,42 @@ body[data-page="admin-system-opkg"] #view > .controls .cbi-progressbar { width: 
 body[data-page="admin-system-opkg"] #view > .controls > #pager { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding: 0; }
 body[data-page="admin-system-opkg"] #packages { overflow: hidden; border: 1px solid var(--separator-soft); border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--shadow-card); }
 body[data-page="admin-system-opkg"] #packages .placeholder > td { padding: 24px; color: var(--label-2); text-align: center; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 16px; align-items: center; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-tools { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 24px; border-radius: var(--radius-lg); }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-tools > * { display: flex; flex: none; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; min-width: 0; padding: 22px 0; white-space: normal; text-align: left; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-tools > * > label { flex: 0 0 auto; align-self: flex-start; min-width: 0; margin: 0; padding: 0; text-align: left; white-space: normal; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-space { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(240px, 3fr); align-items: center; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--separator-soft); }
+body[data-page="admin-system-opkg"] .yuos-opkg-space-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; min-width: 0; text-align: left; }
+body[data-page="admin-system-opkg"] .yuos-opkg-space-heading > label { flex: 0 0 auto; min-width: 0; padding: 0; font-size: var(--text-callout); font-weight: 600; text-align: left; }
+body[data-page="admin-system-opkg"] .yuos-opkg-space-value { color: var(--label-2); font-family: var(--font); font-size: var(--text-subhead); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body[data-page="admin-system-opkg"] .yuos-opkg-space > .cbi-progressbar { height: 8px; margin: 0; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-filter { padding-right: 20px; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-install { padding-left: 20px; border-left: 1px solid var(--separator-soft); }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--separator-soft); }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions > label { flex: 0 0 auto; margin: 0; font-size: var(--text-subhead); font-weight: 500; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions > .control-group { flex: 0 1 auto; justify-content: flex-end; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .control-group { flex-wrap: nowrap; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .control-group > input { flex: 1 1 160px; width: 100%; min-width: 0; background: var(--bg-grouped); }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .control-group > .btn { min-height: 42px; margin: 0; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions .cbi-button-positive,
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions .cbi-button-action,
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions .cbi-button-neutral { background: var(--fill-2) !important; color: var(--label) !important; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions .btn:hover { background: var(--accent-soft) !important; color: var(--accent-text) !important; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-modes { grid-column: 1; margin: 0; justify-self: start; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-pagination { grid-column: 2; display: block; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-pagination[style*="display: none"] { display: none; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-pagination > #pager { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 10px; padding: 0; text-align: left; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg #pager .text { order: -1; color: var(--label-2); font-size: var(--text-footnote); white-space: nowrap; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg #pager > .btn { flex: 0 0 36px; width: 36px; min-width: 36px; min-height: 36px; padding: 4px; border: 1px solid var(--separator-soft); border-radius: 10px; background: var(--bg-cell); color: var(--label-2); font-size: var(--text-callout); }
+body[data-page="admin-system-opkg"] #view.yuos-opkg #pager > .btn:disabled { opacity: .4; cursor: default; }
+body[data-page="admin-system-opkg"] #view.yuos-opkg > #packages { grid-column: 1 / -1; margin: 0; border-radius: var(--radius-lg); }
+body[data-page="admin-system-opkg"] #packages .th, body[data-page="admin-system-opkg"] #packages .td { float: none; }
+body[data-page="admin-system-opkg"] #packages .cbi-section-table-titles > .th { padding: 16px 18px; background: var(--bg-cell); border-bottom-color: var(--separator); font-size: var(--text-caption); font-weight: 500; letter-spacing: .015em; }
+body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles):not(.placeholder) > .td { padding: 16px 18px; }
+body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles):not(.placeholder):nth-child(even) { background: var(--fill-2); }
+body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles):not(.placeholder):hover { background: var(--accent-soft); }
+body[data-page="admin-system-opkg"] #packages .placeholder > td { height: 140px; padding: 32px; color: var(--label-2); text-align: center; vertical-align: middle; }
+body[data-page="admin-system-opkg"] #packages .placeholder a { margin-left: 4px; }
 
 @media (min-width: 900px) and (max-width: 1399px) {
 	#cbi-network-interface > .cbi-section-table > .cbi-section-table-row { grid-template-columns: minmax(180px, .75fr) minmax(240px, 1.25fr); }
@@ -632,8 +668,35 @@ body[data-page="admin-system-opkg"] #packages .placeholder > td { padding: 24px;
 	body[data-page="admin-services-passwall-settings"] #maincontent .cbi-tabmenu { flex-wrap: wrap; overflow: visible; }
 	body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status .block.pure-g { padding: 12px; gap: 10px; }
 	body[data-page="admin-system-opkg"] #view > .controls { grid-template-columns: 1fr; padding: 18px 16px; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg { grid-template-columns: 1fr; gap: 16px; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-tools { grid-template-columns: 1fr; padding: 0 18px; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-space { grid-template-columns: 1fr; gap: 14px; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-space-heading { justify-content: space-between; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-filter,
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-install { padding: 18px 0; border-left: 0; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-install { border-top: 1px solid var(--separator-soft); }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions { align-items: flex-start; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions > .control-group { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg .yuos-opkg-actions .btn { flex: 1 1 auto; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-modes { grid-column: 1; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg > .yuos-opkg-pagination { grid-column: 1; justify-self: center; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg #pager > .btn { min-height: 44px; width: 44px; flex-basis: 44px; }
+	body[data-page="admin-system-opkg"] #view.yuos-opkg > #packages { grid-column: 1; }
 	body[data-page="admin-system-opkg"] #view .control-group > .btn { min-height: 44px; }
-	body[data-page="admin-system-opkg"] #packages { display: block; overflow-x: auto; }
+	body[data-page="admin-system-opkg"] #packages { display: block; overflow: hidden; min-width: 0; padding: 0 16px 16px; border: 0; background: transparent; box-shadow: none; }
+	body[data-page="admin-system-opkg"] #packages > tbody { display: block; width: 100%; min-width: 0; }
+	body[data-page="admin-system-opkg"] #packages .cbi-section-table-titles { display: none; }
+	body[data-page="admin-system-opkg"] #packages > .tr:not(.cbi-section-table-titles),
+	body[data-page="admin-system-opkg"] #packages > tbody > .tr:not(.cbi-section-table-titles) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; width: auto; min-width: 0; margin-top: 16px; padding: 18px; border: 1px solid var(--separator-soft); border-radius: 16px; background: var(--bg-cell); box-shadow: var(--shadow-card); }
+	body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles) > .td { display: block; float: none; width: auto; min-width: 0; padding: 0; border: 0; background: transparent; white-space: normal; overflow-wrap: anywhere; }
+	body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles) > .td::before { content: attr(data-title); display: block; margin-bottom: 5px; color: var(--label-3); font-size: var(--text-caption); font-weight: 500; }
+	body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles) > .td:first-child { grid-column: 1 / -1; font-family: var(--font-mono); font-size: var(--text-subhead); font-weight: 600; }
+	body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles) > .td:nth-child(4) { grid-column: 1 / -1; color: var(--label-2); line-height: 1.65; }
+	body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles) > .td:last-child { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--separator-soft); }
+	body[data-page="admin-system-opkg"] #packages .tr:not(.cbi-section-table-titles) > .td:last-child::before { display: none; }
+	body[data-page="admin-system-opkg"] #packages .tr.placeholder { display: block; margin-top: 0; padding: 0; border: 1px solid var(--separator-soft); border-radius: 16px; background: var(--bg-cell); box-shadow: var(--shadow-card); }
+	body[data-page="admin-system-opkg"] #packages .placeholder > td { display: block; width: auto; height: auto; padding: 44px 20px; border: 0; white-space: normal; text-align: center; }
+	body[data-page="admin-system-opkg"] #packages .placeholder > td::before { display: none; }
 }
 
 @media (max-width: 480px) {
