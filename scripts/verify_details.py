@@ -15,6 +15,10 @@ PAGES = [
     ('firewall', 'admin/network/firewall/zones', '#view .cbi-section-table'),
     ('rules', 'admin/network/firewall/rules', '#view .cbi-section-table-row'),
     ('network', 'admin/network/network', '#cbi-network-interface .cbi-section-table-row'),
+    ('diagnostics', 'admin/network/diagnostics', '#view .diag-action'),
+    ('turboacc', 'admin/network/turboacc', '#cbi-turboacc'),
+    ('passwall', 'admin/services/passwall/settings', '.pure-g.status'),
+    ('opkg', 'admin/system/opkg', '#view > .controls'),
     ('bandwidth', 'admin/status/realtime/bandwidth', '[data-initialized] > [data-tab-active="true"]'),
     ('reboot', 'admin/system/reboot', '#view'),
     ('autoreboot', 'admin/system/autoreboot', '#maincontent .cbi-section'),
@@ -34,7 +38,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(1600)
         for name, path, ready in PAGES:
             page.goto(BASE + path, wait_until='domcontentloaded')
-            page.wait_for_selector(ready, timeout=25000)
+            page.wait_for_selector(ready, timeout=25000, state='attached')
             page.wait_for_timeout(900)
             if name == 'overview':
                 page.wait_for_timeout(12000)
@@ -76,6 +80,7 @@ with sync_playwright() as p:
                     nativeHiddenSubmit: [...document.querySelectorAll('#maincontent input.hidden[type="submit"], #maincontent button.hidden')].some(visible),
                     tooltipCount: [...document.querySelectorAll('#view .cbi-tooltip')].filter(e=>e.parentElement!==document.body&&visible(e.parentElement)).length,
                     hiddenTooltips: [...document.querySelectorAll('#view .cbi-tooltip')].filter(e=>e.parentElement!==document.body&&visible(e.parentElement)).every(e=>getComputedStyle(e).display==='none'),
+                    outsideContent: [...document.querySelectorAll('#maincontent *')].filter(visible).filter(e=>getComputedStyle(e).overflowX!=='auto').filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>({tag:e.tagName,className:String(e.className).slice(0,100),right:e.getBoundingClientRect().right})).slice(0,15),
                     misalignedActions: [...document.querySelectorAll('#view .cbi-section-actions > div')].filter(visible).filter(group=>{
                         const buttons=[...group.querySelectorAll('.cbi-button')].filter(visible);
                         return innerWidth>=900&&buttons.length>1&&buttons.some(e=>Math.abs(e.getBoundingClientRect().top-buttons[0].getBoundingClientRect().top)>1);
@@ -85,11 +90,63 @@ with sync_playwright() as p:
                 };
             }""")
             assert not result['overflow'], (mode, name, result)
+            assert not result['outsideContent'], (mode, name, result)
             assert not result['duplicateMapTitle'], (mode, name, result)
             assert not result['nativeHiddenSubmit'], (mode, name, result)
             assert result['hiddenTooltips'], (mode, name, result)
             assert not result['misalignedActions'] and not result['shortButtons'], (mode, name, result)
             assert not result['narrowTextCells'], (mode, name, result)
+            if name == 'firewall':
+                result['zoneLayout'] = page.locator('.zone-forwards').evaluate_all("""zones => zones.map(zone => ({
+                    direction: getComputedStyle(zone).flexDirection,
+                    wrapping: getComputedStyle(zone).flexWrap,
+                    centers: [...zone.children].map(child => child.getBoundingClientRect().top + child.getBoundingClientRect().height / 2)
+                }))""")
+                assert result['zoneLayout'], (mode, name, 'No forwarding zones found')
+                assert all(item['direction'] == 'row' and item['wrapping'] == 'nowrap' for item in result['zoneLayout']), (mode, name, result)
+                assert all(max(item['centers']) - min(item['centers']) <= 1 for item in result['zoneLayout']), (mode, name, result)
+            if name == 'network':
+                result['interfaceCards'] = page.locator('#cbi-network-interface .ifacebox-head').evaluate_all("""headers => headers.filter(e => e.getClientRects().length).map(e => ({
+                    background: getComputedStyle(e).backgroundColor,
+                    badgeBackground: getComputedStyle(e.querySelector('strong')).backgroundColor,
+                    withinRow: e.getBoundingClientRect().right <= e.closest('.cbi-section-table-row').getBoundingClientRect().right + 1
+                }))""")
+                assert result['interfaceCards'], (mode, name, 'No interface cards found')
+                assert all(item['background'] == 'rgba(0, 0, 0, 0)' and item['badgeBackground'] != item['background'] and item['withinRow'] for item in result['interfaceCards']), (mode, name, result)
+            if name == 'diagnostics':
+                result['diagnosticLayout'] = page.evaluate("""() => {
+                    const table = document.querySelector('#view > .table');
+                    const cards = [...table.querySelectorAll(':scope > tbody > .tr > .td, :scope > .tr > .td')].filter(e=>e.getClientRects().length);
+                    const input = document.querySelector('#view input[type="text"]');
+                    return {
+                        columns: getComputedStyle(table).gridTemplateColumns,
+                        rows: cards.map(e=>Math.round(e.getBoundingClientRect().top)),
+                        font: getComputedStyle(input).fontFamily,
+                        outputFont: getComputedStyle(document.querySelector('.command-output') || input).fontFamily
+                    };
+                }""")
+                assert (len(result['diagnosticLayout']['columns'].split(' ')) == (1 if mode == 'mobile' else 3)), (mode, name, result)
+                assert (len(set(result['diagnosticLayout']['rows'])) == (3 if mode == 'mobile' else 1)), (mode, name, result)
+            if name == 'turboacc':
+                result['turboaccLayout'] = page.evaluate("""() => ({
+                    emptyCards: [...document.querySelectorAll('#cbi-turboacc > .cbi-section')].filter(e=>e.querySelector(':scope > .cbi-section-node > .cbi-value[data-widget="CBI.HiddenValue"]:only-child')&&e.getClientRects().length).length,
+                    legends: [...document.querySelectorAll('fieldset.cbi-section > legend')].filter(e=>e.getClientRects().length).map(e=>({position:getComputedStyle(e).position,top:e.getBoundingClientRect().top,parentTop:e.parentElement.getBoundingClientRect().top,parentBottom:e.parentElement.getBoundingClientRect().bottom}))
+                })""")
+                assert result['turboaccLayout']['emptyCards'] == 0, (mode, name, result)
+                assert result['turboaccLayout']['legends'], (mode, name, 'No TurboACC status legend found')
+                assert all(item['position'] == 'absolute' and item['top'] >= item['parentTop'] + 20 and item['top'] < item['parentBottom'] for item in result['turboaccLayout']['legends']), (mode, name, result)
+            if name == 'passwall':
+                result['passwallLayout'] = page.evaluate("""() => ({
+                    statusCards: [...document.querySelectorAll('.pure-g.status .block.pure-g')].filter(e=>e.getClientRects().length).length,
+                    font: getComputedStyle(document.querySelector('.pure-g.status')).fontFamily,
+                    tabBounds: [...document.querySelectorAll('#maincontent .cbi-tabmenu > li')].filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().right <= innerWidth + 1),
+                    legends: [...document.querySelectorAll('fieldset.cbi-section > legend')].filter(e=>e.getClientRects().length).map(e=>({top:e.getBoundingClientRect().top,parentTop:e.parentElement.getBoundingClientRect().top}))
+                })""")
+                assert result['passwallLayout']['statusCards'] >= 4 and result['passwallLayout']['tabBounds'], (mode, name, result)
+                assert all(item['top'] >= item['parentTop'] + 15 for item in result['passwallLayout']['legends']), (mode, name, result)
+            if name == 'opkg':
+                result['packageControls'] = page.locator('#view > .controls').count()
+                assert result['packageControls'] >= 1 and page.locator('#packages').count() == 1, (mode, name, result)
             if name == 'overview':
                 assert not result['advanced'] and not result['originalStatus'], result
             if name == 'flash':

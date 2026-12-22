@@ -2,7 +2,7 @@
 
 面向 OpenWrt / ImmortalWrt LuCI 的精简、响应式主题。以“互联网 → 本机 → 终端”为概览核心，保留 LuCI 原生表单、权限和保存流程，重新组织导航与信息层级。
 
-**最终包：`luci-theme-yuos_1.0.0-38_all.ipk`（架构 `all`）。**
+**最终包：`luci-theme-yuos_1.0.0-40_all.ipk`（架构 `all`）。**
 
 ## 预览
 
@@ -20,6 +20,12 @@
 - [网络接口离线预览](image/index.html#network)（[截图](image/detail-network.png)）
 - [通信规则手机预览](image/index.html#rules)（[截图](image/detail-rules-mobile.png)）
 - [备份与升级离线交互预览](image/index.html#flash)（[截图](image/detail-backup.png)）
+- [网络诊断离线预览](image/index.html#diagnostics)（[截图](image/detail-diagnostics.png)）
+- [TurboACC 离线预览](image/index.html#turboacc)（[截图](image/detail-turboacc.png)）
+- [PassWall 离线预览](image/index.html#passwall)（[截图](image/detail-passwall.png)）
+- [软件包离线预览](image/index.html#opkg)（[截图](image/detail-opkg.png)）
+
+详情预览使用虚构数据；诊断输出是静态示例，按钮仅提示离线演示，不执行网络诊断、软件安装或配置操作。
 
 ## 设计思想
 
@@ -31,6 +37,7 @@
 - **安静的登录背景。** 原生 Canvas 绘制左上至右下的柔光束与光晕，光束持续缓慢漂移、呼吸和明暗变化，限制帧率并在后台标签页暂停；减少动态效果时只绘制静态画面，无 Canvas 时保留基础背景。登录卡片使用 `clamp(320px, 34vw, 440px)` 随视口自适应，账号与密码上下排列。
 - **按页面组织功能。** 侧栏每个子项直达自己的原生路由，页头显示当前子项；原生“操作 / 配置”和实时流量接口标签只显示当前选择的内容。
 - **统一的详情层级。** 原生 CBI 表单、功能卡片、表格、区域徽章与图表使用同一套表面、间距和控件令牌；网络接口保留柔和区域色徽章，设备与协议详情按需悬停或键盘聚焦显示。原生多列表格在窄屏按 `data-title` 转为字段列表，不压缩文字、不改变原生 DOM、保存、上传或配置逻辑。
+- **兼容原生工具与插件。** 防火墙区域转发保持单行；接口卡片按名称与设备、协议与地址、操作分区。诊断页统一系统字体、工具卡片和等宽输出，桌面三列、手机单列。TurboACC 与 PassWall 的 `legend` 使用明确内边距定位，避免浏览器把标题压在卡片边框上；插件状态栅格和软件包工具区随宽度重排。这些规则按页面作用域隔离，只改变展示层。
 
 设计过程中应用了 Apple Human Interface Guidelines 的信息层级、响应式导航、排版、颜色、动效与可访问性原则。颜色和间距令牌是 YuOS 的项目选择，不声称是 Apple 官方发布的系统颜色。
 
@@ -101,7 +108,7 @@ python -I scripts/build_ipk.py
 python -I scripts/build.py
 ```
 
-在项目根目录生成 `luci-theme-yuos_1.0.0-38_all.ipk` 和 `build-manifest.json`。包采用目标 OpenWrt 21.02 `opkg` 接受的 gzip 压缩 tar 外层，包含 `debian-binary`、`control.tar.gz`、`data.tar.gz`；不是 Debian `ar` 外层。归档时间、所有者和权限固定，源码不变时输出可复现。
+在项目根目录生成 `luci-theme-yuos_1.0.0-40_all.ipk` 和 `build-manifest.json`。包采用目标 OpenWrt 21.02 `opkg` 接受的 gzip 压缩 tar 外层，包含 `debian-binary`、`control.tar.gz`、`data.tar.gz`；不是 Debian `ar` 外层。归档时间、所有者和权限固定，源码不变时输出可复现。
 
 发布新版本时，同时修改 `scripts/build_ipk.py` 的 `VERSION`、`Makefile` 的 `PKG_RELEASE` 和模板中的资源查询版本。增加发布号可让 `opkg` 正常升级，避免同版本包被判定为无需安装；不要依赖强制重装来发布修改。
 
@@ -112,7 +119,7 @@ SDK 构建使用根目录 [`Makefile`](Makefile)，源文件在 `luci-theme-yuos
 把 IPK 复制到路由器后执行：
 
 ```sh
-opkg install /tmp/luci-theme-yuos_1.0.0-38_all.ipk
+opkg install /tmp/luci-theme-yuos_1.0.0-40_all.ipk
 uci set luci.main.mediaurlbase='/luci-static/yuos'
 uci commit luci
 rm -f /tmp/luci-indexcache /tmp/luci-modulecache/*
@@ -128,7 +135,7 @@ rm -f /tmp/luci-indexcache /tmp/luci-modulecache/*
 export LUCI_HOST='http://你的路由器地址'
 export LUCI_USER='你的管理用户名'
 export LUCI_PASSWORD='你的管理密码'
-python -I scripts/deploy.py luci-theme-yuos_1.0.0-38_all.ipk --activate
+python -I scripts/deploy.py luci-theme-yuos_1.0.0-40_all.ipk --activate
 ```
 
 需要 Python 包 `requests`。密码仅从环境变量读取，不写入主题、预览或部署报告。`--activate` 使用 UCI `set → apply → confirm` 流程。请只对自己有权管理的设备使用。
@@ -180,11 +187,13 @@ python -I scripts/verify_glass_login.py
 - 实际导航中的概览及 25 个子页面（共 26 个页面）均返回 HTTP 200，无主题模板错误和页面横向溢出；概览只包含 YuOS 的五个指定板块，原生 `status/index.js` 零请求。登录后的根路径跳转、直接访问及刷新均持续观察至少两个 5 秒轮询周期，确认原生状态面板不重新出现。
 - 桌面、手机与深色模式均验证“操作 / 配置”和实时流量接口切换，只显示当前标签；登录 Canvas 在普通模式下持续变化，在减少动态效果模式下保持静态。
 - 通信规则与网络接口全部协议提示默认隐藏，悬停或键盘聚焦显示；手机提示层不越界。桌面操作按钮同行，手机规则转为带字段名的列表；旧模板中的重复标题与原生隐藏按钮不显示。
-- 从 1.0.0-35 升级到 1.0.0-38 时 YuOS 保持启用。
+- 概览、备份、防火墙、通信规则、网络接口、网络诊断、TurboACC、PassWall、软件包、实时流量、重启和定时重启共 12 个专项页面，在桌面、390px 手机和深色模式下逐页检查；覆盖区域单行、接口标题透明、诊断桌面三列/手机单列、插件标题内边距、手机标签换行与可见内容边界。
+- 防火墙、网络接口、诊断、TurboACC、PassWall 和软件包仅调整 CSS；回归没有执行诊断命令、更新软件列表、保存配置或改变插件运行状态。
+- 从 1.0.0-38 升级到 1.0.0-40 时 YuOS 保持启用。
 
-1.0.0-38 的串行回归记录了一次未登录根路径 HTTP 403，随后原生登录正常完成；页面级断言和专项浏览器断言通过，不将固件网络日志记为完全无错误。早期回归曾出现一次系统设置 HTTP 500 和固件自身接口 403/404，后续同页请求正常完成。
+1.0.0-40 的串行回归记录了一次未登录根路径 HTTP 403，随后原生登录正常完成；页面级断言和专项浏览器断言通过，不将固件网络日志记为完全无错误。早期回归曾出现一次系统设置 HTTP 500 和固件自身接口 403/404，后续同页请求正常完成。
 
-**TurboACC 兼容性：** 早期回归中，固件未注册 `luci.turboacc` ubus 对象时，原生 `turboacc.js` 会因缺失 `hasTCPCCA` 抛出 `split` 异常。YuOS 在页面顶部提供说明，但不拦截或修补第三方插件，也不伪造加速状态。1.0.0-38 的最终回归中该页面已能显示“网络加速设置”，未再出现此脚本错误；如果固件接口再次不可用，需安装匹配固件的 RPC 组件。
+**TurboACC 兼容性：** 早期回归中，固件未注册 `luci.turboacc` ubus 对象时，原生 `turboacc.js` 会因缺失 `hasTCPCCA` 抛出 `split` 异常。YuOS 在页面顶部提供说明，但不拦截或修补第三方插件，也不伪造加速状态。1.0.0-40 的最终回归中该页面已能显示“网络加速设置”，未再出现此脚本错误；如果固件接口再次不可用，需安装匹配固件的 RPC 组件。
 
 其他固件、插件和 LuCI 分支可能具有不同的 RPC 返回格式或页面结构，需要单独验证。
 

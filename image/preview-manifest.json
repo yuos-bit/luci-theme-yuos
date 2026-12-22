@@ -38,6 +38,48 @@
       "appearance": "light"
     },
     {
+      "file": "detail-diagnostics.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-turboacc.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-passwall.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-opkg.png",
+      "width": 1440,
+      "height": 1050,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-network-mobile.png",
+      "width": 390,
+      "height": 1100,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-diagnostics-mobile.png",
+      "width": 390,
+      "height": 1100,
+      "appearance": "light"
+    },
+    {
+      "file": "detail-passwall-mobile.png",
+      "width": 390,
+      "height": 1100,
+      "appearance": "light"
+    },
+    {
       "file": "detail-rules-mobile.png",
       "width": 390,
       "height": 1100,

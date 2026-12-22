@@ -35,8 +35,8 @@
 	--radius-sm: 10px;
 	--radius-md: 14px;
 	--radius-lg: 20px;
-	--font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-	--font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+	--font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+	--font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
 	--text-large-title: 2.125rem;
 	--text-title-1: 1.75rem;
 	--text-title-2: 1.375rem;
@@ -86,10 +86,18 @@ body {
 	font-family: var(--font);
 	font-size: var(--text-body);
 	line-height: 1.5;
+	font-weight: 400;
+	font-synthesis: none;
+	font-optical-sizing: auto;
+	font-kerning: normal;
+	font-variant-numeric: tabular-nums;
+	text-rendering: optimizeLegibility;
 	color: var(--label);
 	background: var(--bg-grouped);
 	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
+#maincontent :is(p, label, td, th, input, select, textarea, button, legend) { font-family: var(--font); }
 button, input, select, textarea { font: inherit; }
 a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: none; }
@@ -353,16 +361,21 @@ input[type="file"] { max-width: 100%; color: var(--label-2); }
 .cbi-progressbar { position: relative; height: 7px; min-width: 80px; overflow: hidden; border-radius: 6px; background: var(--fill-2); }
 .cbi-progressbar > div { height: 100%; border-radius: 6px; background: var(--accent-fill); }
 .ifacebox { overflow: visible; margin: 0; border: 0; border-radius: 0; background: transparent; }
-.ifacebox-head { padding: 0 0 10px; border: 0; border-bottom: 1px solid var(--separator-soft); color: var(--label); background: var(--fill-2) !important; font-size: var(--text-headline); }
+.ifacebox-head { display: flex; align-items: center; min-height: 40px; padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--separator-soft); color: var(--label); background: transparent !important; font-size: var(--text-title-3); }
 .ifacebox-head.active { border-left: 0; }
-.ifacebox-body { padding: 10px 0 0; font-size: var(--text-footnote); }
-.ifacebox-body > small { color: var(--label-2); font-family: var(--font-mono); }
-.ifacebox-head strong { display: inline-flex; padding: 4px 10px; border: 1px solid rgba(var(--zone-color-rgb, 120,120,128), .24); border-radius: 8px; background: rgba(var(--zone-color-rgb, 120,120,128), .20); }
+.ifacebox-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 34px; padding: 14px 0 0; color: var(--label-2); font-size: var(--text-footnote); }
+.ifacebox-body > br { display: none; }
+.ifacebox-body > small { flex: 0 1 auto; padding: 4px 9px; border-radius: 7px; background: var(--fill-2); color: var(--label-2); font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ifacebox-head strong { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border: 1px solid rgba(var(--zone-color-rgb, 120,120,128), .22); border-radius: 10px; background: rgba(var(--zone-color-rgb, 120,120,128), .14); font-size: var(--text-callout); font-weight: 600; letter-spacing: .025em; }
 .ifacebadge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; margin: 2px; border: 1px solid var(--separator-soft); border-radius: 9px; background: var(--fill-2); color: var(--label); font-size: var(--text-footnote); }
-#cbi-network-interface > .cbi-section-table > .cbi-section-table-row { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(240px, 1.4fr) auto; gap: 20px; align-items: center; padding: 20px; margin-bottom: 16px; border: 1px solid var(--separator-soft); border-radius: 16px; background: var(--bg-cell); }
+#cbi-network-interface > .cbi-section-table > .cbi-section-table-row { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(300px, 1.5fr) auto; gap: 24px; align-items: start; padding: 22px; margin-bottom: 16px; border: 1px solid var(--separator-soft); border-radius: 16px; background: var(--bg-cell); }
 #cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .td { display: block; min-width: 0; padding: 0; border: 0; }
-#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-value-field[data-name="_ifacestat"] { font-size: var(--text-footnote); }
-#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-section-actions { min-width: 284px; }
+#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-value-field[data-name="_ifacestat"] { color: var(--label-2); font-family: var(--font); font-size: var(--text-footnote); line-height: 1.75; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-value-field[data-name="_ifacestat"] > strong { display: inline-block; min-width: 58px; color: var(--label-3); font-weight: 500; }
+#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-section-actions { min-width: 284px; padding: 0; }
+#cbi-network-interface .ifacebox-body > .cbi-tooltip-container { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); }
+#cbi-network-interface .ifacebox-body > span:not(.cbi-tooltip-container) { display: inline-flex; align-items: center; gap: 4px; color: var(--label-3); }
+#cbi-network-interface .ifacebox-body .cbi-tooltip-container > img { width: 17px; height: 17px; }
 #cbi-network-interface .ifacebox { min-width: 0; }
 .ifacebadge img { width: 16px; height: 16px; }
 .cbi-tooltip-container { position: relative; display: inline-block; max-width: 100%; }
@@ -374,8 +387,9 @@ input[type="file"] { max-width: 100%; color: var(--label-2); }
 .zonebadge { position: relative; display: inline-flex; align-items: center; min-height: 28px; padding: 4px 10px; border: 1px solid rgba(var(--zone-color-rgb, 120,120,128), .28); border-radius: 8px; color: var(--label); font-size: var(--text-footnote); font-weight: 500; }
 .zonebadge .cbi-tooltip { left: 0; bottom: calc(100% + 8px); z-index: 20; display: none; width: max-content; max-width: min(440px, 80vw); padding: 8px; border: 1px solid var(--separator-soft); border-radius: 12px; background: var(--bg-cell); color: var(--label); box-shadow: var(--shadow-float); white-space: normal; }
 .zonebadge:hover .cbi-tooltip, .zonebadge:focus-within .cbi-tooltip { display: block; }
-.zone-forwards { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.zone-src, .zone-dest { max-width: 100%; }
+.zone-forwards { display: flex; flex-flow: row nowrap; align-items: center; gap: 8px; white-space: nowrap; }
+.zone-src, .zone-dest { flex: 0 0 auto; max-width: 100%; }
+.zone-forwards > span { flex: 0 0 auto; color: var(--label-2); font-size: var(--text-callout); line-height: 1; }
 .zonebadge-empty { color: var(--label-2); background: var(--fill-2); }
 .alert, .alert-message { padding: 16px 20px; margin: 0 0 20px; border: 0; border-radius: 14px; background: var(--fill-2); color: var(--label); font-size: var(--text-subhead); }
 .alert-message.warning { background: rgba(255, 149, 0, .12); color: var(--label); }
@@ -434,6 +448,68 @@ body.modal-overlay-active #modal_overlay { display: flex; align-items: center; j
 .node-services-passwall .cbi-section { max-width: 100%; }
 #statusR, #statusP, .ssr-button { color: var(--label); }
 .node-services-passwall table { font-size: var(--text-footnote); }
+
+/* Page-scoped refinements for native utilities and third-party plugin layouts. */
+body[data-page="admin-network-diagnostics"] #view { font-family: var(--font); }
+body[data-page="admin-network-diagnostics"] #view > .table { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+body[data-page="admin-network-diagnostics"] #view > .table > tbody { display: contents; }
+body[data-page="admin-network-diagnostics"] #view > .table > .tr,
+body[data-page="admin-network-diagnostics"] #view > .table > tbody > .tr { display: contents; }
+body[data-page="admin-network-diagnostics"] #view > .table .td { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 18px; border: 1px solid var(--separator-soft); border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--shadow-card); }
+body[data-page="admin-network-diagnostics"] #view .td > input[type="text"] { width: 100%; min-width: 0; margin: 0 !important; font-family: var(--font); font-size: var(--text-subhead); }
+body[data-page="admin-network-diagnostics"] #view .diag-action { display: flex; min-width: 0; }
+body[data-page="admin-network-diagnostics"] #view .diag-action > .cbi-button { margin: 0; white-space: nowrap; }
+body[data-page="admin-network-diagnostics"] .command-output { max-width: 100%; margin: 20px 0 0; padding: 22px; overflow: auto; border: 1px solid var(--separator-soft); border-radius: var(--radius-md); background: var(--bg-cell); color: var(--label); font-family: var(--font-mono); font-size: var(--text-footnote); font-weight: 400; line-height: 1.8; font-variant-numeric: tabular-nums; white-space: pre-wrap; overflow-wrap: anywhere; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section,
+body[data-page="admin-services-passwall-settings"] fieldset.cbi-section { position: relative; min-width: 0; margin: 0 0 20px; padding: 24px; border: 1px solid var(--separator-soft); border-radius: var(--radius-lg); background: var(--bg-cell); box-shadow: var(--shadow-card); }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section:has(> legend),
+body[data-page="admin-services-passwall-settings"] fieldset.cbi-section:has(> legend) { padding-top: 64px; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > legend,
+body[data-page="admin-services-passwall-settings"] fieldset.cbi-section > legend { position: absolute; top: 24px; left: 24px; display: block; width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: var(--label); font-family: var(--font); font-size: var(--text-headline); font-weight: 600; line-height: 1.5; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > legend + *,
+body[data-page="admin-services-passwall-settings"] fieldset.cbi-section > legend + * { margin-top: 0; }
+body[data-page="admin-network-turboacc"] .cbi-section:has(> .cbi-section-node > .cbi-value[data-widget="CBI.HiddenValue"]:only-child) { display: none; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table { display: block; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table > tbody { display: block; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table tr { display: grid; grid-template-columns: minmax(150px, .65fr) minmax(0, 1.35fr); gap: 16px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--separator-soft); }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table tr:last-child { border-bottom: 0; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table td { width: auto !important; min-width: 0; padding: 10px 0; color: var(--label-2); font-family: var(--font); font-size: var(--text-subhead); }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table td:first-child { color: var(--label); }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table td > em,
+body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table td > em > span { color: var(--green) !important; font-style: normal; font-weight: 500; }
+body[data-page="admin-network-turboacc"] fieldset.cbi-section .cbi-progressbar { width: 100%; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g { font-family: var(--font); letter-spacing: normal; word-spacing: normal; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status > .pure-u-1-4 { display: block; width: auto; min-width: 0; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status .block.pure-g { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; min-height: 82px; margin: 0; padding: 16px; border: 1px solid var(--separator-soft); border-radius: 14px; background: var(--fill-2); }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status .block.pure-g > [class*="pure-u-"] { display: block; width: auto; min-width: 0; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status .img-con { display: grid; place-items: center; width: 44px; height: 44px; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status .img-con img { width: 42px; height: 42px; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status h4 { margin: 0; font-family: var(--font); font-size: var(--text-footnote); font-weight: 600; line-height: 1.8; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status h4 .green { color: var(--green); font-weight: 500; }
+body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status h4 .red { color: var(--orange); font-weight: 500; }
+body[data-page="admin-services-passwall-settings"] #maincontent .cbi-map-tabbed > .cbi-section { min-width: 0; }
+body[data-page="admin-system-opkg"] #view > .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px; padding: 22px; border: 1px solid var(--separator-soft); border-radius: var(--radius-lg); background: var(--bg-cell); box-shadow: var(--shadow-card); }
+body[data-page="admin-system-opkg"] #view > .controls > * { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; padding: 0; white-space: normal; }
+body[data-page="admin-system-opkg"] #view > .controls > *:first-child { grid-column: 1 / -1; min-width: 0; }
+body[data-page="admin-system-opkg"] #view > .controls > *:nth-child(2),
+body[data-page="admin-system-opkg"] #view > .controls > *:nth-child(3) { flex-basis: auto; }
+body[data-page="admin-system-opkg"] #view > .controls > * > label { flex: 0 0 auto; min-width: 0; color: var(--label); font-size: var(--text-subhead); font-weight: 500; }
+body[data-page="admin-system-opkg"] #view .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+body[data-page="admin-system-opkg"] #view .control-group > input { flex: 1 1 140px; width: auto; min-width: 0; margin: 0; }
+body[data-page="admin-system-opkg"] #view .control-group > .btn { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+body[data-page="admin-system-opkg"] #view > .controls .cbi-progressbar { width: 100%; min-width: 0; margin: 6px 0; }
+body[data-page="admin-system-opkg"] #view > .controls > #pager { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding: 0; }
+body[data-page="admin-system-opkg"] #packages { overflow: hidden; border: 1px solid var(--separator-soft); border-radius: var(--radius-md); background: var(--bg-cell); box-shadow: var(--shadow-card); }
+body[data-page="admin-system-opkg"] #packages .placeholder > td { padding: 24px; color: var(--label-2); text-align: center; }
+
+@media (min-width: 900px) and (max-width: 1399px) {
+	#cbi-network-interface > .cbi-section-table > .cbi-section-table-row { grid-template-columns: minmax(180px, .75fr) minmax(240px, 1.25fr); }
+	#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-section-actions { grid-column: 1 / -1; min-width: 0; padding-top: 16px; border-top: 1px solid var(--separator-soft); }
+	#cbi-network-interface > .cbi-section-table > .cbi-section-table-row > .cbi-section-actions > div { justify-content: flex-start; flex-wrap: wrap; }
+	body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	body[data-page="admin-system-opkg"] #view > .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (min-width: 900px) {
 	.yuos-mobile-section { display: none !important; }
@@ -540,8 +616,24 @@ body.modal-overlay-active #modal_overlay { display: flex; align-items: center; j
 	.yuos-overview-intro { align-items: flex-start; }
 	.btn, .cbi-button, button.cbi-button, input.cbi-button, .cbi-page-actions button, .yuos-section-actions button { min-height: 44px; }
 	.cbi-page-actions .cbi-dropdown { min-height: 44px; }
+	.cbi-tabmenu, .tabs { flex-wrap: wrap; overflow: visible; }
+	.cbi-tabmenu > li, .tabs > li { flex: 0 0 auto; }
 	.cbi-tabmenu > li > a, .tabs > li > a { min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
 	input[type="text"], input[type="password"], input[type="number"], input[type="search"], input[type="email"], input[type="url"], select, textarea, .cbi-input-text, .cbi-input-password, .cbi-dropdown { min-height: 44px; }
+	body[data-page="admin-network-diagnostics"] #view > .table { grid-template-columns: 1fr; }
+	body[data-page="admin-network-diagnostics"] .command-output { padding: 16px; font-size: var(--text-caption); }
+	body[data-page="admin-network-turboacc"] fieldset.cbi-section,
+	body[data-page="admin-services-passwall-settings"] fieldset.cbi-section { padding: 20px 16px; border-radius: 16px; }
+	body[data-page="admin-network-turboacc"] fieldset.cbi-section:has(> legend),
+	body[data-page="admin-services-passwall-settings"] fieldset.cbi-section:has(> legend) { padding-top: 60px; }
+	body[data-page="admin-network-turboacc"] fieldset.cbi-section > legend,
+	body[data-page="admin-services-passwall-settings"] fieldset.cbi-section > legend { top: 20px; left: 16px; }
+	body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	body[data-page="admin-services-passwall-settings"] #maincontent .cbi-tabmenu { flex-wrap: wrap; overflow: visible; }
+	body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status .block.pure-g { padding: 12px; gap: 10px; }
+	body[data-page="admin-system-opkg"] #view > .controls { grid-template-columns: 1fr; padding: 18px 16px; }
+	body[data-page="admin-system-opkg"] #view .control-group > .btn { min-height: 44px; }
+	body[data-page="admin-system-opkg"] #packages { display: block; overflow-x: auto; }
 }
 
 @media (max-width: 480px) {
@@ -560,6 +652,10 @@ body.modal-overlay-active #modal_overlay { display: flex; align-items: center; j
 	.yuos-device-signal { max-width: 65px; }
 	.yuos-hero { border-radius: 20px; }
 	.yuos-tabbar { left: 8px; right: 8px; }
+	body[data-page="admin-network-diagnostics"] #view > .table .td { grid-template-columns: 1fr; }
+	body[data-page="admin-network-diagnostics"] #view .diag-action > .cbi-button { width: 100%; }
+	body[data-page="admin-services-passwall-settings"] #maincontent .pure-g.status { grid-template-columns: 1fr; }
+	body[data-page="admin-network-turboacc"] fieldset.cbi-section > .table tr { grid-template-columns: minmax(100px, .8fr) minmax(0, 1.2fr); gap: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

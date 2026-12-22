@@ -1,8 +1,8 @@
 {
-  "package": "luci-theme-yuos_1.0.0-38_all.ipk",
+  "package": "luci-theme-yuos_1.0.0-40_all.ipk",
   "installed": true,
   "activated": true,
   "previous_theme": "/luci-static/yuos",
   "active_theme": "/luci-static/yuos",
-  "date": "2026-12-21T10:06:26.558032+00:00"
+  "date": "2026-12-22T01:28:06.021643+00:00"
 }

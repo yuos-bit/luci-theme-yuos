@@ -33,6 +33,13 @@ def main():
             ("preview-settings.png", "index.html#settings", 1440, 1050, "light", "no-preference", True),
             ("detail-backup.png", "index.html#flash", 1440, 1050, "light", "no-preference", True),
             ("detail-network.png", "index.html#network", 1440, 1050, "light", "no-preference", True),
+            ("detail-diagnostics.png", "index.html#diagnostics", 1440, 1050, "light", "no-preference", True),
+            ("detail-turboacc.png", "index.html#turboacc", 1440, 1050, "light", "no-preference", True),
+            ("detail-passwall.png", "index.html#passwall", 1440, 1050, "light", "no-preference", True),
+            ("detail-opkg.png", "index.html#opkg", 1440, 1050, "light", "no-preference", True),
+            ("detail-network-mobile.png", "index.html#network", 390, 1100, "light", "no-preference", True),
+            ("detail-diagnostics-mobile.png", "index.html#diagnostics", 390, 1100, "light", "no-preference", True),
+            ("detail-passwall-mobile.png", "index.html#passwall", 390, 1100, "light", "no-preference", True),
             ("detail-rules-mobile.png", "index.html#rules", 390, 1100, "light", "no-preference", True),
             ("preview-login.png", "login.html", 390, 844, "light", "no-preference", True),
         ]
@@ -66,14 +73,14 @@ def main():
                 report["checks"].append("Flash demo shows only the selected tab")
             if filename == "detail-rules-mobile.png":
                 assert page.locator('#rules-view').count() == 1
-                assert page.locator('#view .cbi-section-table-titles').evaluate("e => getComputedStyle(e).display === 'none'")
-                labels = page.locator('#view .cbi-section-table-row:not(.cbi-section-table-titles) > .td[data-title]')
+                assert page.locator('#rules-view .cbi-section-table-titles').evaluate("e => getComputedStyle(e).display === 'none'")
+                labels = page.locator('#rules-view .cbi-section-table-row:not(.cbi-section-table-titles) > .td[data-title]')
                 print('Rule field styles:', labels.evaluate_all("els => els.map(e => ({title:e.dataset.title, width:e.getBoundingClientRect().width, label:getComputedStyle(e, '::before').content}))"), flush=True)
                 assert labels.evaluate_all("els => els.every(e => getComputedStyle(e, '::before').content !== 'none')")
                 assert labels.evaluate_all("els => els.every(e => e.getBoundingClientRect().width >= 64)")
-                assert not page.locator('#view .cbi-tooltip').first.is_visible()
-                page.locator('#view .cbi-tooltip-container').first.hover()
-                assert page.locator('#view .cbi-tooltip').first.is_visible()
+                assert not page.locator('#rules-view .cbi-tooltip').first.is_visible()
+                page.locator('#rules-view .cbi-tooltip-container').first.hover()
+                assert page.locator('#rules-view .cbi-tooltip').first.is_visible()
                 report["checks"].append("Mobile rule rows preserve readable field labels and tooltip disclosure")
             if filename == "detail-network.png":
                 trigger = page.locator('#network-view .cbi-tooltip-container').first

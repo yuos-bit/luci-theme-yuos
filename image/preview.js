@@ -8,6 +8,14 @@
 		{ id: 'applications', title: '应用中心', icon: 'apps', description: '软件与扩展功能', items: ['软件包', '启动项', '挂载点', '文件传输', '定时重启'] },
 		{ id: 'system', title: '系统管理', icon: 'settings', description: '设备、账户与备份', items: ['系统设置', '管理密码', 'SSH 访问', '备份与升级', '重启设备', '计划任务'] }
 	];
+	var routeNames = { '#flash': '备份与升级', '#network': '网络接口', '#rules': '通信规则', '#diagnostics': '网络诊断', '#turboacc': 'TurboACC 加速', '#passwall': 'PassWall', '#opkg': '软件包' };
+	var routeGroups = { '#flash': 'system', '#settings': 'system', '#network': 'wireless', '#rules': 'firewall', '#diagnostics': 'wireless', '#turboacc': 'acceleration', '#passwall': 'acceleration', '#opkg': 'applications' };
+	function routeFor(name) {
+		return Object.keys(routeNames).filter(function (hash) { return routeNames[hash] === name; })[0] || '#settings';
+	}
+	function routeForHash(hash) {
+		return hash.split('-')[0];
+	}
 	var devices = [
 		['客厅手机', '192.168.31.21', '信号良好', '-48 dBm'],
 		['书房电脑', '192.168.31.32', '信号良好', '-53 dBm'],
@@ -54,9 +62,10 @@
 			var inner = document.createElement('div');
 			group.items.forEach(function (name, index) {
 				var link = document.createElement('a');
-					link.href = group.id === 'overview' ? '#overview' : name === '备份与升级' ? '#flash' : name === '网络接口' ? '#network' : name === '通信规则' ? '#rules' : '#settings';
+				link.href = group.id === 'overview' ? '#overview' : routeFor(name);
 				link.textContent = name;
-				if (open && ((active === 'system' && name === '备份与升级' && location.hash.indexOf('#flash') === 0) || (active === 'wireless' && name === '网络接口' && location.hash === '#network') || (active === 'firewall' && name === '通信规则' && location.hash === '#rules') || (index === 0 && ['#flash', '#network', '#rules'].indexOf(location.hash) === -1))) link.setAttribute('aria-current', 'page');
+				var current = open && (routeForHash(location.hash) === link.hash || (index === 0 && link.hash === '#settings' && !routeNames[routeForHash(location.hash)]));
+				if (current) link.setAttribute('aria-current', 'page');
 				inner.appendChild(link);
 			});
 			submenu.appendChild(inner);
@@ -88,7 +97,7 @@
 		more.addEventListener('click', function () { drawer(true); });
 		tabs.appendChild(more);
 		var data = groups.filter(function (group) { return group.id === active; })[0];
-		document.getElementById('yuos-page-title').textContent = active === 'system' && location.hash.indexOf('#flash') === 0 ? '备份与升级' : active === 'wireless' && location.hash === '#network' ? '网络接口' : active === 'firewall' && location.hash === '#rules' ? '通信规则' : data.items[0];
+		document.getElementById('yuos-page-title').textContent = routeNames[routeForHash(location.hash)] || data.items[0];
 		document.getElementById('yuos-eyebrow').textContent = data.title + ' · ' + data.description;
 		document.title = data.title + ' · YuOS 预览';
 		var mobile = document.getElementById('yuos-mobile-section');
@@ -103,7 +112,7 @@
 		data.items.forEach(function (name) {
 			var li = document.createElement('li');
 			var a = document.createElement('a');
-			a.href = name === '备份与升级' ? '#flash' : name === '网络接口' ? '#network' : name === '通信规则' ? '#rules' : '#settings';
+			a.href = routeFor(name);
 			a.textContent = name;
 			li.appendChild(a);
 			list.appendChild(li);
@@ -149,16 +158,15 @@
 		button.setAttribute('aria-expanded', String(expanded));
 	}
 	function route() {
-		var flash = location.hash.indexOf('#flash') === 0;
-		var network = location.hash === '#network';
-		var rules = location.hash === '#rules';
-		var settings = !flash && !network && !rules && location.hash === '#settings';
-		document.getElementById('overview-view').hidden = settings || flash || network || rules;
-		document.getElementById('settings-view').hidden = !settings;
-		document.getElementById('flash-view').hidden = !flash;
-		document.getElementById('network-view').hidden = !network;
-		document.getElementById('rules-view').hidden = !rules;
-		renderMenu(network ? 'wireless' : rules ? 'firewall' : settings || flash ? 'system' : 'overview');
+		var hash = routeForHash(location.hash);
+		var pageNames = { '#network': 'admin-network-network', '#diagnostics': 'admin-network-diagnostics', '#turboacc': 'admin-network-turboacc', '#passwall': 'admin-services-passwall-settings', '#opkg': 'admin-system-opkg' };
+		document.body.dataset.page = pageNames[hash] || (hash && hash !== '#overview' ? 'preview-' + hash.slice(1) : 'admin-status-overview');
+		var views = { '#flash': 'flash-view', '#network': 'network-view', '#rules': 'rules-view', '#diagnostics': 'diagnostics-view', '#turboacc': 'turboacc-view', '#passwall': 'passwall-view', '#opkg': 'opkg-view' };
+		Object.keys(views).forEach(function (key) { document.getElementById(views[key]).hidden = hash !== key; });
+		document.getElementById('overview-view').hidden = !!routeNames[hash] || hash === '#settings';
+		document.getElementById('settings-view').hidden = hash !== '#settings';
+		var active = routeGroups[hash] || 'overview';
+		renderMenu(active);
 		drawer(false);
 		var config = location.hash === '#flash-config';
 		document.querySelectorAll('[data-demo-tab]').forEach(function (tab) {
@@ -167,8 +175,8 @@
 		document.querySelectorAll('#flash-view [data-initialized] > [data-tab]').forEach(function (panel) {
 			panel.setAttribute('data-tab-active', String((panel.getAttribute('data-tab') === 'config') === config));
 		});
-		document.getElementById('yuos-live-status').textContent = flash || network || rules ? '配置管理' : '演示数据';
-		document.body.classList.toggle('yuos-detail-view', flash || settings || network || rules);
+		document.getElementById('yuos-live-status').textContent = routeNames[hash] ? '配置管理' : '演示数据';
+		document.body.classList.toggle('yuos-detail-view', hash !== '#overview');
 		window.scrollTo({ top: 0, behavior: 'auto' });
 	}
 	document.getElementById('yuos-menu-toggle').addEventListener('click', function () {

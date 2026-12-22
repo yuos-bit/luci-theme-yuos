@@ -19,6 +19,8 @@
 		.preview-settings .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 20px; }
 		.preview-settings .preview-message { margin-top: 16px; }
 		.preview-section-label { margin: 0 0 16px; color: var(--label-2); font-size: var(--text-footnote); }
+		.preview-passwall .pure-g.status .img-con svg { width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+		.preview-opkg #packages td { font-size: var(--text-footnote); }
 		@media (max-width: 899px) {
 			.demo-notice { margin-bottom: 16px; }
 			.preview-settings .preview-field { grid-template-columns: 1fr; gap: 8px; }
@@ -120,6 +122,59 @@
 					<div class="cbi-section-table-row" data-title="允许演示服务"><div class="td" data-title="匹配规则"><small>入站 IPv4，协议 UDP<br>来自 <span class="zonebadge" style="--zone-color-rgb:240,144,144"><strong>wan</strong></span><br>到 <span class="zonebadge"><em>此设备</em></span>，端口 68</small></div><div class="td" data-title="操作">接受 入站</div><div class="td" data-title="启用"><input type="checkbox" checked aria-label="启用演示服务规则"></div><div class="td cbi-section-actions"><div><button class="cbi-button" type="button" aria-label="拖动排序" title="拖动以重排">☰</button><button class="cbi-button cbi-button-edit demo-action" type="button">编辑</button><button class="cbi-button cbi-button-remove demo-action" type="button">删除</button></div></div></div>
 				</div></div>
 				</div>
+			</section>
+			<section class="preview-diagnostics" id="diagnostics-view" hidden aria-label="网络诊断演示">
+				<div id="view"><p class="yuos-section-note">静态排版示例，不会向任何地址发送诊断请求。</p>
+					<table class="table" aria-label="诊断工具"><tbody><tr class="tr">
+						<td class="td left"><input type="text" value="router.example" aria-label="Ping 演示地址" readonly><span class="diag-action"><button type="button" class="cbi-button cbi-button-action demo-action">Ping</button></span></td>
+						<td class="td left"><input type="text" value="router.example" aria-label="Traceroute 演示地址" readonly><span class="diag-action"><button type="button" class="cbi-button cbi-button-action demo-action">Traceroute</button></span></td>
+						<td class="td left"><input type="text" value="router.example" aria-label="Nslookup 演示地址" readonly><span class="diag-action"><button type="button" class="cbi-button cbi-button-action demo-action">Nslookup</button></span></td>
+					</tr></tbody></table>
+					<pre class="command-output" aria-label="静态诊断输出示例">静态输出示例 · 未执行命令
+Name:      router.example
+Addresses: 192.0.2.10
+           2001:db8::10
+
+这是用于检查等宽字体、换行与行距的离线文本。</pre>
+				</div>
+			</section>
+			<section class="preview-turboacc" id="turboacc-view" hidden aria-label="TurboACC 排版演示">
+				<div id="cbi-turboacc">
+					<fieldset class="cbi-section"><legend>加速状态</legend><table class="table"><tbody>
+						<tr class="tr"><td class="td">软件流量分载</td><td class="td"><em><span>运行中（演示）</span></em></td></tr>
+						<tr class="tr"><td class="td">硬件流量分载</td><td class="td"><em><span>运行中（演示）</span></em></td></tr>
+						<tr class="tr"><td class="td">全锥形 NAT</td><td class="td">已启用（演示）</td></tr>
+					</tbody></table></fieldset>
+					<fieldset class="cbi-section"><legend>网络加速设置</legend><div class="cbi-section-node">
+						<div class="cbi-value"><label class="cbi-value-title" for="demo-offload">软件流量分载</label><div class="cbi-value-field"><input id="demo-offload" type="checkbox" checked><span> 启用软件流量分载</span><p class="cbi-value-description">开关只用于视觉演示，不改变设备配置。</p></div></div>
+						<div class="cbi-value"><label class="cbi-value-title" for="demo-bbr">TCP BBR</label><div class="cbi-value-field"><input id="demo-bbr" type="checkbox" checked><span> 启用 BBR 拥塞控制</span></div></div>
+						<div class="cbi-page-actions"><button class="cbi-button cbi-button-apply demo-action" type="button">保存并应用</button><button class="cbi-button demo-action" type="button">还原</button></div>
+					</div></fieldset>
+					<fieldset class="cbi-section"><div class="cbi-section-node"><div class="cbi-value" data-widget="CBI.HiddenValue"><input type="hidden" value="demo"></div></div></fieldset>
+				</div>
+			</section>
+			<section class="preview-passwall" id="passwall-view" hidden aria-label="PassWall 排版演示">
+				<fieldset class="cbi-section"><legend>运行状态</legend><div class="pure-g status">
+					<div class="pure-u-1-4"><div class="block pure-g"><div class="pure-u-1-3"><div class="img-con"><svg aria-hidden="true"><use href="#i-globe"/></svg></div></div><div class="pure-u-2-3"><h4>TCP<br><span class="green">运行中（演示）</span></h4></div></div></div>
+					<div class="pure-u-1-4"><div class="block pure-g"><div class="pure-u-1-3"><div class="img-con"><svg aria-hidden="true"><use href="#i-router"/></svg></div></div><div class="pure-u-2-3"><h4>UDP<br><span class="red">未运行（演示）</span></h4></div></div></div>
+					<div class="pure-u-1-4"><div class="block pure-g"><div class="pure-u-1-3"><div class="img-con"><svg aria-hidden="true"><use href="#i-globe"/></svg></div></div><div class="pure-u-2-3"><h4>DNS<br><span class="green">运行中（演示）</span></h4></div></div></div>
+					<div class="pure-u-1-4"><div class="block pure-g"><div class="pure-u-1-3"><div class="img-con"><svg aria-hidden="true"><use href="#i-shield"/></svg></div></div><div class="pure-u-2-3"><h4>代理服务<br><span>已就绪（演示）</span></h4></div></div></div>
+				</div></fieldset>
+				<ul class="cbi-tabmenu" aria-label="功能标签"><li class="cbi-tab"><a href="#passwall">主要</a></li><li class="cbi-tab-disabled"><a href="#passwall">DNS</a></li><li class="cbi-tab-disabled"><a href="#passwall">模式</a></li><li class="cbi-tab-disabled"><a href="#passwall">日志</a></li><li class="cbi-tab-disabled"><a href="#passwall">FAQ</a></li><li class="cbi-tab-disabled"><a href="#passwall">维护</a></li></ul>
+				<fieldset class="cbi-section"><legend>主要</legend><div class="cbi-section-node"><div class="cbi-value"><label class="cbi-value-title" for="demo-proxy">主开关</label><div class="cbi-value-field"><input id="demo-proxy" type="checkbox" checked><span> 启用演示服务</span></div></div><div class="cbi-value"><label class="cbi-value-title" for="demo-node">TCP 节点</label><div class="cbi-value-field"><select id="demo-node"><option>演示节点 · 未连接真实服务</option><option>关闭</option></select></div></div></div></fieldset>
+			</section>
+			<section class="preview-opkg" id="opkg-view" hidden aria-label="软件包排版演示">
+				<div id="view"><div class="controls">
+					<div><label>空闲空间</label><div class="cbi-progressbar" title="演示数据"><div style="width:64%">&nbsp;</div></div><small class="yuos-section-note">36% 已使用 · 虚构演示数据</small></div>
+					<div><label for="demo-filter">筛选器</label><span class="control-group"><input id="demo-filter" type="text" placeholder="输入以筛选…"><button class="btn cbi-button demo-action" type="button">清除</button></span></div>
+					<div><label for="demo-package">下载并安装软件包</label><span class="control-group"><input id="demo-package" type="text" placeholder="软件包名称…"><button class="btn cbi-button cbi-button-action demo-action" type="button">确认</button></span></div>
+					<div><label>操作</label><span class="control-group"><button class="btn cbi-button-positive demo-action" type="button">更新列表…</button><button class="btn cbi-button-action demo-action" type="button">上传软件包…</button><button class="btn cbi-button-neutral demo-action" type="button">配置 opkg…</button></span></div>
+				</div><ul class="cbi-tabmenu mode"><li class="cbi-tab"><a href="#opkg">可用</a></li><li class="cbi-tab-disabled"><a href="#opkg">已安装</a></li><li class="cbi-tab-disabled"><a href="#opkg">更新</a></li></ul>
+				<div class="controls"><div id="pager" class="center"><button class="btn cbi-button-neutral prev demo-action" type="button">«</button><div class="text">第 1 页 · 共 1 页</div><button class="btn cbi-button-neutral next demo-action" type="button">»</button></div></div>
+				<table id="packages" class="table"><thead><tr class="tr cbi-section-table-titles"><th class="th">软件包名称</th><th class="th">版本</th><th class="th">大小（.ipk）</th><th class="th">描述</th><th class="th">操作</th></tr></thead><tbody>
+					<tr class="tr"><td class="td">luci-app-demo</td><td class="td">1.0.0-1</td><td class="td">24 KB</td><td class="td">离线示例软件包</td><td class="td"><button class="btn cbi-button-action demo-action" type="button">安装</button></td></tr>
+					<tr class="tr"><td class="td">luci-i18n-demo-zh-cn</td><td class="td">1.0.0-1</td><td class="td">8 KB</td><td class="td">简体中文示例翻译</td><td class="td"><button class="btn cbi-button-action demo-action" type="button">安装</button></td></tr>
+				</tbody></table></div>
 			</section>
 		</main>
 		<footer class="yuos-footer"><span>YuOS · 简洁，让连接更清晰</span><span>LuCI · OpenWrt</span></footer>
