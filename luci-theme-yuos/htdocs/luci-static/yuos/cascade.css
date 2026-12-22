@@ -204,9 +204,7 @@ svg { display: block; }
 
 /* Live overview */
 .yuos-overview { display: grid; gap: 24px; }
-.yuos-overview-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.yuos-overview-intro h2 { margin: 0 0 5px; font-size: var(--text-title-1); font-weight: 600; letter-spacing: -.025em; background: none; }
-.yuos-overview-intro p { margin: 0; color: var(--label-2); font-size: var(--text-subhead); }
+.yuos-overview-intro { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 .yuos-badge { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 5px 11px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: var(--text-footnote); font-weight: 500; white-space: nowrap; }
 .yuos-badge svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
 .yuos-badge.is-offline { background: var(--red-soft); color: var(--red); }
@@ -703,8 +701,6 @@ body[data-page="admin-system-opkg"] #packages .placeholder a { margin-left: 4px;
 	.yuos-content { padding: 20px 16px 28px; }
 	.yuos-toolbar { padding: 12px 12px; gap: 8px; }
 	.yuos-toolbar-status { font-size: var(--text-caption); gap: 7px; }
-	.yuos-overview-intro h2 { font-size: 1.25rem; }
-	.yuos-overview-intro p { font-size: var(--text-footnote); }
 	.yuos-stats { gap: 10px; }
 	.yuos-stat { padding: 16px 14px; border-radius: 16px; }
 	.yuos-stat-heading { font-size: var(--text-caption); }

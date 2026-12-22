@@ -101,10 +101,6 @@ function meter(card, id) {
 function build(root) {
 	root.innerHTML = '';
 	var intro = el('div', 'yuos-overview-intro');
-	var introText = el('div');
-	introText.appendChild(el('h2', '', '一切连接，尽在掌握'));
-	introText.appendChild(el('p', '', '互联网、路由器与终端的实时连接状态'));
-	intro.appendChild(introText);
 	var badge = el('span', 'yuos-badge');
 	badge.id = 'yuos-wan-badge';
 	badge.appendChild(el('span', '', '正在检测')).id = 'yuos-wan-badge-text';
@@ -270,10 +266,14 @@ function renderDevices(clients, hosts, expanded) {
 	}
 	visible.forEach(function (client) {
 		var host = hosts[client.mac] || {};
+		var name = hostName(host);
 		var row = el('div', 'yuos-device');
-		row.appendChild(el('span', 'yuos-device-icon')).appendChild(icon('devices'));
+		var deviceIcon = row.appendChild(el('span', 'yuos-device-icon'));
+		deviceIcon.setAttribute('role', 'img');
+		deviceIcon.setAttribute('aria-label', window.YuOSDevices ? window.YuOSDevices.label(name) : '其他终端');
+		deviceIcon.appendChild(icon(window.YuOSDevices ? window.YuOSDevices.icon(name) : 'devices'));
 		var identity = el('div');
-		identity.appendChild(el('strong', '', hostName(host)));
+		identity.appendChild(el('strong', '', name));
 		identity.appendChild(el('small', '', ip4(host) || client.mac));
 		row.appendChild(identity);
 		var status = el('div', 'yuos-device-signal');
@@ -307,18 +307,28 @@ function renderInfo(board, info, lan, wan) {
 
 return view.extend({
 	init: function (root) {
-		this.root = build(root);
+		this.root = root;
 		this.expanded = false;
 		this.clients = [];
 		this.hosts = {};
 		this.stale = false;
-		root.addEventListener('yuos-toggle-devices', L.bind(function () {
-			this.expanded = !this.expanded;
-			renderDevices(this.clients, this.hosts, this.expanded);
-		}, this));
-		return this.refresh().then(L.bind(function () {
-			this.poll = L.bind(this.refresh, this);
-			poll.add(this.poll, 5);
+		var icons = window.YuOSDevices ? Promise.resolve() : new Promise(function (resolve) {
+			var script = document.createElement('script');
+			script.src = L.env.media + '/device-icons.js?v=1.0.0-43';
+			script.onload = resolve;
+			script.onerror = resolve;
+			document.head.appendChild(script);
+		});
+		return icons.then(L.bind(function () {
+			this.root = build(root);
+			root.addEventListener('yuos-toggle-devices', L.bind(function () {
+				this.expanded = !this.expanded;
+				renderDevices(this.clients, this.hosts, this.expanded);
+			}, this));
+			return this.refresh().then(L.bind(function () {
+				this.poll = L.bind(this.refresh, this);
+				poll.add(this.poll, 5);
+			}, this));
 		}, this));
 	},
 	refresh: function () {

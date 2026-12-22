@@ -52,8 +52,9 @@ with sync_playwright() as p:
                     const panels = [...root.children].map(element => element.className);
                     const labels = [...root.querySelectorAll('h2,h3')].map(element => element.textContent.trim());
                     return !nativeVisible.length && allowed.every(selector => panels.includes(selector.slice(1))) &&
-                        panels.every(name => allowed.includes('.' + name)) && labels.join(',') === '一切连接，尽在掌握,无线终端,本机信息';
-                }"""), 'Overview must contain only the five custom YuOS regions after multiple polling cycles'
+                        panels.every(name => allowed.includes('.' + name)) && labels.join(',') === '无线终端,本机信息' && !root.textContent.includes('一切连接，尽在掌握') && !root.textContent.includes('互联网、路由器与终端的实时连接状态') &&
+                        [...root.querySelectorAll('.yuos-device-icon')].every(icon => icon.getAttribute('role') === 'img' && icon.getAttribute('aria-label') && icon.querySelector('use').getAttribute('href') !== '#i-');
+                }"""), 'Overview must contain only the four custom YuOS regions after multiple polling cycles'
                 native_requests = []
                 def record_native_request(request):
                     if '/view/status/index.js' in request.url:
@@ -96,6 +97,15 @@ with sync_playwright() as p:
             assert result['hiddenTooltips'], (mode, name, result)
             assert not result['misalignedActions'] and not result['shortButtons'], (mode, name, result)
             assert not result['narrowTextCells'], (mode, name, result)
+            if name == 'overview':
+                result['deviceIcons'] = page.locator('#yuos-device-list .yuos-device').evaluate_all("""rows => rows.map(row => ({
+                    name: row.querySelector('strong').textContent,
+                    icon: row.querySelector('.yuos-device-icon use').getAttribute('href'),
+                    label: row.querySelector('.yuos-device-icon').getAttribute('aria-label')
+                }))""")
+                assert any(item['icon'] == '#i-phone' for item in result['deviceIcons']), (mode, name, result['deviceIcons'])
+                assert any(item['icon'] == '#i-computer' for item in result['deviceIcons']), (mode, name, result['deviceIcons'])
+                assert any(item['icon'] == '#i-devices' and item['label'] == '其他终端' for item in result['deviceIcons']), (mode, name, result['deviceIcons'])
             if name == 'firewall':
                 result['zoneLayout'] = page.locator('.zone-forwards').evaluate_all("""zones => zones.map(zone => ({
                     direction: getComputedStyle(zone).flexDirection,

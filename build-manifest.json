@@ -1,9 +1,9 @@
 {
   "package": "luci-theme-yuos",
-  "version": "1.0.0-41",
+  "version": "1.0.0-43",
   "architecture": "all",
-  "file": "luci-theme-yuos_1.0.0-41_all.ipk",
-  "bytes": 29442,
-  "files": 9,
-  "sha256": "525b431364e65ec81f2770cdf3ef6745ea2985048095df93add7595d4a22c379"
+  "file": "luci-theme-yuos_1.0.0-43_all.ipk",
+  "bytes": 30759,
+  "files": 10,
+  "sha256": "c3ed34bd52f53246b433e653dbff200a9bd856f4ec2e8e8e9bf5c978e32e0496"
 }

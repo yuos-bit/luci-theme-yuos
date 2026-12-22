@@ -42,6 +42,14 @@
 	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 	<symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="3"/><path d="M7 10V5m10 5V5M5 3l2 2m12-2-2 2"/><circle cx="8" cy="15" r="1" fill="currentColor" stroke="none"/><path d="M13 15h4"/></symbol>
 	<symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="11" rx="2"/><path d="M6 20h6m-3-5v5M19 8h2a1 1 0 0 1 1 1v11h-5V9a1 1 0 0 1 1-1Z"/></symbol>
+	<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 18h2"/></symbol>
+	<symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+	<symbol id="i-computer" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+	<symbol id="i-camera" viewBox="0 0 24 24"><path d="m14 6 2 3h4v10H4V9h4l2-3Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+	<symbol id="i-television" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M8 22h8m-4-3v3m-6-17 4 3 4-3"/></symbol>
+	<symbol id="i-speaker" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="7" r="1"/></symbol>
+	<symbol id="i-watch" viewBox="0 0 24 24"><path d="m9 2-1 4m7-4 1 4M9 22l-1-4m7 4 1-4"/><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M12 9v3l2 1"/></symbol>
+	<symbol id="i-appliance" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 7v3a4 4 0 0 0 8 0V7m-5 0V4m3 3V4M9 21v-4m6 4v-4"/></symbol>
 	<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 	<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v15m-6-6 6 6 6-6M5 21h14"/></symbol>
 	<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V6m-6 6 6-6 6 6M5 3h14"/></symbol>
@@ -66,7 +74,7 @@
 			<div class="yuos-mobile-section" id="yuos-mobile-section" hidden></div>
 			<p class="demo-notice"><strong>离线设计预览</strong> · 概览只包含 YuOS 的连接、指标、无线终端和本机信息，不包含原生重复状态。以下设备、地址与速率均为虚构演示数据，不会连接路由器。点击左侧分组可展开导航；移动端点击“更多”。</p>
 			<section class="yuos-overview" id="overview-view" aria-label="网络概览演示">
-				<div class="yuos-overview-intro"><div><h2>一切连接，尽在掌握</h2><p>互联网、路由器与终端的实时连接状态</p></div><span class="yuos-badge"><span>互联网已连接</span><svg aria-hidden="true"><use href="#i-check"/></svg></span></div>
+				<div class="yuos-overview-intro"><span class="yuos-badge"><span>互联网已连接</span><svg aria-hidden="true"><use href="#i-check"/></svg></span></div>
 				<section class="yuos-hero" aria-label="互联网到本机再到终端的连接拓扑">
 					<div class="yuos-topology">
 						<div class="yuos-topology-node"><div class="yuos-node-icon"><svg aria-hidden="true"><use href="#i-globe"/></svg></div><strong>互联网</strong><small>203.0.113.10</small></div>
@@ -178,6 +186,7 @@ Addresses: 192.0.2.10
 	</div>
 	<nav class="yuos-tabbar" id="yuos-tabbar" aria-label="移动端导航"></nav>
 </div>
+<script src="device-icons.js"></script>
 <script src="preview.js"></script>
 </body>
 </html>

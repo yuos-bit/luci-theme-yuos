@@ -2,7 +2,7 @@
 
 面向 OpenWrt / ImmortalWrt LuCI 的精简、响应式主题。以“互联网 → 本机 → 终端”为概览核心，保留 LuCI 原生表单、权限和保存流程，重新组织导航与信息层级。
 
-**最终包：`luci-theme-yuos_1.0.0-41_all.ipk`（架构 `all`）。**
+**最终包：`luci-theme-yuos_1.0.0-43_all.ipk`（架构 `all`）。**
 
 ## 预览
 
@@ -74,11 +74,11 @@ LuCI 原生控制器 / ACL / UCI / CBI
 └──────────────────────────────────┘
 ```
 
-- 概览只渲染 YuOS 的连接标题、实时拓扑、四个指标卡、无线终端和本机信息。主题页头根据当前路由，在页面自己的 LuCI 实例创建时包装 `ui.instantiateView`，仅跳过原生 `status/index`，其他模块和页面保持原生行为；YuOS 使用独立节点挂载。原生状态模块不加载，也不通过延迟删除或文字隐藏掩盖重复内容。保留不可见的 LuCI 生命周期兼容节点，不承载或显示原生状态。
+- 概览只渲染 YuOS 的连接状态、实时拓扑、四个指标卡、无线终端和本机信息。主题页头根据当前路由，在页面自己的 LuCI 实例创建时包装 `ui.instantiateView`，仅跳过原生 `status/index`，其他模块和页面保持原生行为；YuOS 使用独立节点挂载。原生状态模块不加载，也不通过延迟删除或文字隐藏掩盖重复内容。保留不可见的 LuCI 生命周期兼容节点，不承载或显示原生状态。
 - 菜单来自 LuCI `ui.menu.load()`，按路径精确匹配目标页面；不伪造不存在的菜单，也不修改 ACL 或后端控制器。
 - WAN 使用接口累计字节数的相邻采样差值计算速率，最多使用最近 5 个有效采样，丢弃间隔超过 20 秒或计数器回退的样本。
 - 每 5 秒重新请求 WAN、无线、在线终端和设备状态，不缓存首次采样 Promise。设备静态信息只在首次加载读取。
-- 在线终端来自无线 AP 当前关联列表；DHCP 历史租约不作为在线数量。
+- 在线终端来自无线 AP 当前关联列表；DHCP 历史租约不作为在线数量。终端图标按明确的主机名线索区分手机、电脑、平板、摄像头、电视、音箱等，未知名称保留通用终端图标，不把推测当作真实设备类型。
 - 兼容新版无线数组格式与本固件的“无线设备名 → 设备信息”对象格式。
 - 无远程字体、CDN、图标库或图片依赖；品牌与界面图标均为本地 SVG。
 - 仅展示层：不会自动修改无线密码、防火墙规则、网络接口、SSH 监听或第三方插件设置。
@@ -109,7 +109,7 @@ python -I scripts/build_ipk.py
 python -I scripts/build.py
 ```
 
-在项目根目录生成 `luci-theme-yuos_1.0.0-41_all.ipk` 和 `build-manifest.json`。包采用目标 OpenWrt 21.02 `opkg` 接受的 gzip 压缩 tar 外层，包含 `debian-binary`、`control.tar.gz`、`data.tar.gz`；不是 Debian `ar` 外层。归档时间、所有者和权限固定，源码不变时输出可复现。
+在项目根目录生成 `luci-theme-yuos_1.0.0-43_all.ipk` 和 `build-manifest.json`。包采用目标 OpenWrt 21.02 `opkg` 接受的 gzip 压缩 tar 外层，包含 `debian-binary`、`control.tar.gz`、`data.tar.gz`；不是 Debian `ar` 外层。归档时间、所有者和权限固定，源码不变时输出可复现。
 
 发布新版本时，同时修改 `scripts/build_ipk.py` 的 `VERSION`、`Makefile` 的 `PKG_RELEASE` 和模板中的资源查询版本。增加发布号可让 `opkg` 正常升级，避免同版本包被判定为无需安装；不要依赖强制重装来发布修改。
 
@@ -120,7 +120,7 @@ SDK 构建使用根目录 [`Makefile`](Makefile)，源文件在 `luci-theme-yuos
 把 IPK 复制到路由器后执行：
 
 ```sh
-opkg install /tmp/luci-theme-yuos_1.0.0-41_all.ipk
+opkg install /tmp/luci-theme-yuos_1.0.0-43_all.ipk
 uci set luci.main.mediaurlbase='/luci-static/yuos'
 uci commit luci
 rm -f /tmp/luci-indexcache /tmp/luci-modulecache/*
@@ -136,7 +136,7 @@ rm -f /tmp/luci-indexcache /tmp/luci-modulecache/*
 export LUCI_HOST='http://你的路由器地址'
 export LUCI_USER='你的管理用户名'
 export LUCI_PASSWORD='你的管理密码'
-python -I scripts/deploy.py luci-theme-yuos_1.0.0-41_all.ipk --activate
+python -I scripts/deploy.py luci-theme-yuos_1.0.0-43_all.ipk --activate
 ```
 
 需要 Python 包 `requests`。密码仅从环境变量读取，不写入主题、预览或部署报告。`--activate` 使用 UCI `set → apply → confirm` 流程。请只对自己有权管理的设备使用。
@@ -185,13 +185,13 @@ python -I scripts/verify_glass_login.py
 - 真实 WAN 地址、上下行采样、CPU、内存、温度和双频状态。
 - 无线 AP 当前关联终端及信号。
 - 1440px 桌面、390px 手机、深色、减少动画、抽屉键盘关闭、登录/退出。
-- 实际导航中的概览及 25 个子页面（共 26 个页面）均返回 HTTP 200，无主题模板错误和页面横向溢出；概览只包含 YuOS 的五个指定板块，原生 `status/index.js` 零请求。登录后的根路径跳转、直接访问及刷新均持续观察至少两个 5 秒轮询周期，确认原生状态面板不重新出现。
+- 实际导航中的概览及 25 个子页面（共 26 个页面）均返回 HTTP 200，无主题模板错误和页面横向溢出；概览只包含 YuOS 的连接状态、实时拓扑、指标卡与信息列表，原生 `status/index.js` 零请求。登录后的根路径跳转、直接访问及刷新均持续观察至少两个 5 秒轮询周期，确认原生状态面板不重新出现。
 - 桌面、手机与深色模式均验证“操作 / 配置”和实时流量接口切换，只显示当前标签；登录 Canvas 在普通模式下持续变化，在减少动态效果模式下保持静态。
 - 通信规则与网络接口全部协议提示默认隐藏，悬停或键盘聚焦显示；手机提示层不越界。桌面操作按钮同行，手机规则转为带字段名的列表；旧模板中的重复标题与原生隐藏按钮不显示。
 - 概览、备份、防火墙、通信规则、网络接口、网络诊断、TurboACC、PassWall、软件包、实时流量、重启和定时重启共 12 个专项页面，在桌面、390px 手机和深色模式下逐页检查；覆盖区域单行、接口标题透明、诊断桌面三列/手机单列、插件标题内边距、手机标签换行与可见内容边界。
 - 软件包容量与原生 `title` 一致并靠左显示，工具区保留四组原生控件，容量节点不重复；桌面表格和手机字段卡片均保留完整数据。只读回归覆盖“已安装 / 可用”切换、无匹配筛选与清除，未点击更新列表、安装、确认安装、上传、删除或保存 opkg 配置。
 - 防火墙、网络接口、诊断、TurboACC、PassWall 和软件包仅调整展示层；回归没有执行诊断命令、更新软件列表、保存配置或改变插件运行状态。
-- 从 1.0.0-40 升级到 1.0.0-41 时 YuOS 保持启用。
+- 从 1.0.0-41 升级到 1.0.0-43 时 YuOS 保持启用。
 
 1.0.0-41 的串行回归记录了一次未登录根路径 HTTP 403，随后原生登录正常完成；26 个导航页面均返回 HTTP 200，页面级断言和专项浏览器断言通过，不将固件网络日志记为完全无错误。历史回归曾出现一次系统设置 HTTP 500 和固件自身接口 403/404，后续同页请求正常完成。
 

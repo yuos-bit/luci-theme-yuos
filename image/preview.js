@@ -22,7 +22,7 @@
 		['平板设备', '192.168.31.43', '信号一般', '-67 dBm'],
 		['智能音箱', '192.168.31.54', '信号良好', '-59 dBm'],
 		['客厅电视', '192.168.31.65', '信号一般', '-72 dBm'],
-		['家庭传感器', '192.168.31.76', '信号良好', '-55 dBm']
+		['家庭摄像头', '192.168.31.76', '信号良好', '-55 dBm']
 	];
 	function svg(name) {
 		var element = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -208,7 +208,9 @@
 			row.className = 'yuos-device';
 			var icon = document.createElement('span');
 			icon.className = 'yuos-device-icon';
-			icon.appendChild(svg('devices'));
+			icon.setAttribute('role', 'img');
+			icon.setAttribute('aria-label', window.YuOSDevices.label(data[0]));
+			icon.appendChild(svg(window.YuOSDevices.icon(data[0])));
 			row.appendChild(icon);
 			var identity = document.createElement('div');
 			var name = document.createElement('strong');

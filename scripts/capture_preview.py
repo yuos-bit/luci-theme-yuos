@@ -65,6 +65,8 @@ def main():
                 assert page.locator("#demo-device-list .yuos-device").count() == 6
                 page.locator("#demo-show-all").click()
                 assert page.locator("#demo-device-list .yuos-device").count() == 5
+                assert page.locator("#demo-device-list .yuos-device-icon use").evaluate_all("icons => icons.map(icon => icon.getAttribute('href')).join(',')") == "#i-phone,#i-computer,#i-tablet,#i-speaker,#i-television"
+                assert page.locator("#demo-device-list .yuos-device-icon[aria-label='手机']").count() == 1
                 page.locator(".yuos-nav-group").nth(1).locator("button").click()
                 assert page.locator(".yuos-nav-group").nth(1).locator("button").get_attribute("aria-expanded") == "true"
                 report["checks"].append("Device expansion and grouped navigation work")
